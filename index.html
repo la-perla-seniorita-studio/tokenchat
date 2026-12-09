@@ -3,47 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#f5f7f9" />
   <title>TokenChat — Приватный веб-мессенджер</title>
   <style>
     :root {
-      --bg-base: #f5f7f9;
-      --bg-sidebar: rgba(255, 255, 255, 0.88);
-      --bg-header: rgba(255, 255, 255, 0.84);
-      --bg-panel: rgba(255, 255, 255, 0.94);
-      --bg-input: rgba(255, 255, 255, 0.96);
-      --bg-msg-in: rgba(255, 255, 255, 0.94);
-      --bg-msg-out: #e9eef3;
-      --text-primary: #14171a;
-      --text-secondary: #5c6670;
-      --text-muted: #8a949e;
+      --bg-main: #f5f7f9;
+      --bg-glass: rgba(255, 255, 255, 0.84);
+      --bg-sidebar: rgba(248, 250, 252, 0.92);
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-msg-in: #ffffff;
+      --bg-msg-out: #eef2f6;
+      --text-main: #18181b;
+      --text-muted: #64748b;
       --border-color: rgba(15, 23, 42, 0.08);
-      --send-btn-bg: #a3e635;
-      --send-btn-hover: #8fd622;
-      --send-btn-text: #1a2e05;
-      --danger: #dc2626;
-      --success: #16a34a;
-      --shadow-soft: 0 8px 28px rgba(15, 23, 42, 0.06);
-      --radius-lg: 18px;
-      --radius-md: 14px;
-      --pattern-tint: rgba(22, 163, 74, 0.075);
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --accent-send: #a3e635;
+      --accent-send-hover: #84cc16;
+      --accent-send-text: #1a2e05;
+      --pattern-tint: rgba(22, 163, 74, 0.07);
+      --call-btn-accept: #4d7c6f;
+      --call-btn-accept-hover: #3f665b;
+      --call-btn-decline: #9e5858;
+      --call-btn-decline-hover: #854848;
+      --shadow-soft: 0 8px 30px rgba(15, 23, 42, 0.06);
     }
 
     body.dark {
-      --bg-base: #0f1216;
-      --bg-sidebar: rgba(20, 24, 30, 0.88);
-      --bg-header: rgba(20, 24, 30, 0.84);
-      --bg-panel: rgba(24, 29, 36, 0.95);
-      --bg-input: rgba(28, 34, 42, 0.96);
-      --bg-msg-in: rgba(30, 36, 44, 0.92);
-      --bg-msg-out: #262f3a;
-      --text-primary: #f1f5f9;
-      --text-secondary: #9aa5b1;
-      --text-muted: #68737f;
+      --bg-main: #0f1115;
+      --bg-glass: rgba(24, 27, 34, 0.86);
+      --bg-sidebar: rgba(19, 22, 28, 0.94);
+      --bg-card: rgba(28, 32, 40, 0.96);
+      --bg-msg-in: #1e222b;
+      --bg-msg-out: #262b36;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
       --border-color: rgba(255, 255, 255, 0.08);
-      --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow-soft: 0 8px 30px rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -54,67 +47,65 @@
     }
 
     html, body {
-      height: 100%;
       width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif;
-      background-color: var(--bg-base);
-      color: var(--text-primary);
-      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    /* Красная плашка проверки подлинности сборки */
-    .integrity-banner {
+    /* Мягкий мерцающий фоновый узор по времени суток */
+    .bg-pattern-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: var(--pattern-tint);
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3Cpath d='M21 21h6M24 21v6'/%3E%3Crect x='76' y='18' width='12' height='10' rx='2'/%3E%3Cpath d='M79 18v-3a3 3 0 0 1 6 0v3'/%3E%3Cpath d='M22 82a6 6 0 0 1 11-3 5 5 0 0 1 2 9H22a4 4 0 0 1 0-6z'/%3E%3Ccircle cx='80' cy='80' r='4'/%3E%3Cpath d='M84 80h8M89 80v3M92 80v2'/%3E%3C/g%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='24' cy='24' r='7'/%3E%3Cpath d='M21 21h6M24 21v6'/%3E%3Crect x='76' y='18' width='12' height='10' rx='2'/%3E%3Cpath d='M79 18v-3a3 3 0 0 1 6 0v3'/%3E%3Cpath d='M22 82a6 6 0 0 1 11-3 5 5 0 0 1 2 9H22a4 4 0 0 1 0-6z'/%3E%3Ccircle cx='80' cy='80' r='4'/%3E%3Cpath d='M84 80h8M89 80v3M92 80v2'/%3E%3C/g%3E%3C/svg%3E");
+      -webkit-mask-size: 120px 120px;
+      mask-size: 120px 120px;
+      animation: subtleShimmer 7s ease-in-out infinite;
+      transition: background-color 1.5s ease;
+    }
+
+    @keyframes subtleShimmer {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.95; }
+    }
+
+    /* Плашка предупреждения о неоригинальной сборке */
+    .tamper-banner {
       display: none;
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       z-index: 9999;
-      background: #dc2626;
-      color: #ffffff;
+      background: #991b1b;
+      color: #fff;
       text-align: center;
+      padding: 8px 12px;
       font-size: 13px;
       font-weight: 600;
-      padding: calc(8px + var(--safe-top)) 14px 8px;
-      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.35);
-    }
-    .integrity-banner.visible {
-      display: block;
     }
 
-    /* Основной контейнер */
+    /* Основной макет */
     .app-shell {
+      position: relative;
+      z-index: 1;
       display: flex;
       width: 100%;
-      height: 100dvh;
-      position: relative;
-      overflow: hidden;
-    }
-
-    /* Мерцающий фоновый узор по времени суток */
-    .chat-pattern-bg {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background-color: var(--pattern-tint);
-      -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='24' cy='24' r='8'/%3E%3Cpath d='M21 21h6M24 21v6'/%3E%3Crect x='76' y='18' width='12' height='10' rx='2.5'/%3E%3Cpath d='M79 18v-2.5a3 3 0 0 1 6 0V18'/%3E%3Cpath d='M22 84a5 5 0 0 1 .8-9.9A6.5 6.5 0 0 1 35 76a4.5 4.5 0 0 1 .5 8.9H22z'/%3E%3Ccircle cx='78' cy='82' r='3.5'/%3E%3Cpath d='M81.5 82h8M86.5 82v2.5M89.5 82v2.5'/%3E%3C/g%3E%3C/svg%3E");
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='24' cy='24' r='8'/%3E%3Cpath d='M21 21h6M24 21v6'/%3E%3Crect x='76' y='18' width='12' height='10' rx='2.5'/%3E%3Cpath d='M79 18v-2.5a3 3 0 0 1 6 0V18'/%3E%3Cpath d='M22 84a5 5 0 0 1 .8-9.9A6.5 6.5 0 0 1 35 76a4.5 4.5 0 0 1 .5 8.9H22z'/%3E%3Ccircle cx='78' cy='82' r='3.5'/%3E%3Cpath d='M81.5 82h8M86.5 82v2.5M89.5 82v2.5'/%3E%3C/g%3E%3C/svg%3E");
-      -webkit-mask-size: 120px 120px;
-      mask-size: 120px 120px;
-      animation: subtleShimmer 6s ease-in-out infinite;
-    }
-
-    @keyframes subtleShimmer {
-      0%, 100% { opacity: 0.45; }
-      50% { opacity: 0.92; }
+      height: 100%;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
     }
 
     /* Боковая панель слева */
     .sidebar {
-      width: 300px;
-      min-width: 300px;
+      width: 310px;
+      min-width: 310px;
       height: 100%;
       background: var(--bg-sidebar);
       backdrop-filter: blur(18px);
@@ -123,126 +114,122 @@
       display: flex;
       flex-direction: column;
       z-index: 30;
-      padding-top: var(--safe-top);
-      padding-bottom: var(--safe-bottom);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.26s ease;
     }
 
-    .sidebar-brand {
+    .sidebar-top {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
       display: flex;
       align-items: center;
-      gap: 11px;
-      padding: 16px 18px 12px;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    /* Тёмный оригинальный логотип TokenChat */
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .brand-logo {
       width: 34px;
       height: 34px;
       border-radius: 10px;
-      background: #111317;
+      background: #18181b;
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+
+    body.dark .brand-logo {
+      background: #f8fafc;
+      color: #0f172a;
     }
 
     .brand-title {
-      font-size: 18px;
       font-weight: 700;
+      font-size: 16px;
       letter-spacing: -0.02em;
     }
 
-    /* Верхняя панель инструментов в левом меню */
-    .sidebar-tools {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      padding: 4px 16px 14px;
-      border-bottom: 1px solid var(--border-color);
+    .sidebar-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    .tool-btn {
-      height: 40px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-panel);
-      color: var(--text-primary);
-      display: flex;
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background 0.18s ease, transform 0.12s ease;
+      transition: background 0.18s ease, border-color 0.18s ease;
     }
 
-    .tool-btn:hover {
-      background: rgba(128, 128, 128, 0.1);
-    }
-
-    .tool-btn:active {
-      transform: scale(0.95);
-    }
-
-    .sidebar-section-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      padding: 14px 18px 8px;
+    .icon-btn:hover {
+      background: rgba(100, 116, 139, 0.1);
+      border-color: var(--border-color);
     }
 
     .chat-list {
       flex: 1;
       overflow-y: auto;
-      padding: 0 10px 10px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
 
     .chat-item {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       padding: 10px 12px;
-      border-radius: var(--radius-md);
+      border-radius: 14px;
       cursor: pointer;
-      transition: background 0.18s ease;
+      border: 1px solid transparent;
+      transition: background 0.18s ease, border-color 0.18s ease;
       position: relative;
     }
 
     .chat-item:hover {
-      background: rgba(128, 128, 128, 0.08);
+      background: rgba(100, 116, 139, 0.07);
     }
 
     .chat-item.active {
-      background: rgba(128, 128, 128, 0.13);
+      background: var(--bg-card);
+      border-color: var(--border-color);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
 
-    .avatar {
+    .avatar-circle {
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background: rgba(128, 128, 128, 0.16);
-      color: var(--text-primary);
+      background: rgba(100, 116, 139, 0.14);
+      color: var(--text-main);
       font-weight: 600;
       font-size: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
       overflow: hidden;
-      object-fit: cover;
+      flex-shrink: 0;
     }
 
-    .avatar img {
+    .avatar-circle img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
     }
 
     .chat-item-info {
@@ -250,15 +237,15 @@
       min-width: 0;
     }
 
-    .chat-item-top {
+    .chat-item-name-row {
       display: flex;
       align-items: center;
       gap: 5px;
+      font-size: 14px;
+      font-weight: 600;
     }
 
     .chat-item-name {
-      font-size: 14px;
-      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -266,56 +253,60 @@
 
     .verified-check {
       color: #16a34a;
+      font-weight: 700;
       font-size: 13px;
-      font-weight: 800;
       flex-shrink: 0;
     }
 
     .chat-item-role {
       font-size: 12px;
-      color: var(--text-secondary);
+      color: var(--text-muted);
       margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .chat-delete-btn {
-      width: 28px;
-      height: 28px;
+    .chat-del-btn {
+      width: 26px;
+      height: 26px;
       border-radius: 8px;
       border: none;
       background: transparent;
       color: var(--text-muted);
       font-size: 16px;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
       flex-shrink: 0;
     }
 
-    .chat-delete-btn:hover {
+    .chat-del-btn:hover {
       background: rgba(220, 38, 38, 0.12);
-      color: var(--danger);
+      color: #dc2626;
     }
 
-    /* Профиль пользователя внизу слева */
+    /* Профиль пользователя внизу левой панели */
     .my-profile-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
       padding: 12px 16px;
       border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       cursor: pointer;
     }
 
     .my-profile-bar:hover {
-      background: rgba(128, 128, 128, 0.06);
+      background: rgba(100, 116, 139, 0.06);
+    }
+
+    .my-profile-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
     .my-profile-name {
-      flex: 1;
       font-size: 14px;
       font-weight: 600;
       white-space: nowrap;
@@ -323,48 +314,28 @@
       text-overflow: ellipsis;
     }
 
-    .edit-pencil {
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-    }
-
-    /* Затемнение экрана на мобильных при открытом меню */
-    .sidebar-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.32);
-      z-index: 25;
-      backdrop-filter: blur(2px);
-    }
-
-    /* Основная область переписки */
-    .main-area {
+    /* Основная область чата */
+    .chat-main {
       flex: 1;
+      min-width: 0;
+      height: 100%;
       display: flex;
       flex-direction: column;
-      height: 100%;
-      min-width: 0;
       position: relative;
-      z-index: 1;
+      background: transparent;
     }
 
-    /* Верхняя шапка чата */
     .chat-header {
+      height: 62px;
+      padding: 0 16px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: calc(10px + var(--safe-top)) 16px 10px;
-      background: var(--bg-header);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border-color);
       z-index: 10;
     }
 
@@ -378,38 +349,28 @@
 
     .mobile-menu-btn {
       display: none;
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-panel);
-      color: var(--text-primary);
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
     }
 
-    .header-peer-info {
+    .peer-meta {
       min-width: 0;
       flex: 1;
     }
 
-    .header-peer-name {
+    .peer-title {
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .header-status {
+    .peer-status {
+      font-size: 12px;
+      color: var(--text-muted);
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 2px;
+      margin-top: 1px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -419,114 +380,89 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #16a34a;
+      background: #22c55e;
       display: inline-block;
       flex-shrink: 0;
-      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
     }
 
-    .header-status.protected {
-      color: #16a34a;
-      font-weight: 600;
-    }
-
-    .call-btn {
+    .call-trigger-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      height: 38px;
-      padding: 0 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-panel);
-      color: var(--text-primary);
-      font-size: 13px;
-      font-weight: 600;
       cursor: pointer;
       flex-shrink: 0;
       transition: background 0.18s ease;
     }
 
-    .call-btn:hover {
-      background: rgba(128, 128, 128, 0.1);
+    .call-trigger-btn:hover {
+      background: rgba(100, 116, 139, 0.1);
     }
 
-    /* Рекламный баннер РСЯ (после 30 дней) */
-    .ad-banner {
+    /* Баннер подписки / рекламы */
+    .ad-strip {
       display: none;
+      padding: 7px 14px;
+      background: var(--bg-glass);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 12px;
+      color: var(--text-muted);
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 8px 16px;
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border-color);
-      font-size: 12px;
-      color: var(--text-secondary);
-      z-index: 9;
     }
-    .ad-banner.visible {
-      display: flex;
-    }
-    .ad-disable-link {
-      color: var(--text-primary);
-      font-weight: 600;
-      text-decoration: underline;
+
+    .ad-strip button {
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
       cursor: pointer;
       white-space: nowrap;
     }
 
     /* Лента сообщений */
-    .messages-container {
+    .messages-wrap {
       flex: 1;
       overflow-y: auto;
       padding: 18px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      z-index: 2;
-      position: relative;
     }
 
-    /* Стартовая карточка-подсказка строго по центру */
     .empty-state-card {
       margin: auto;
       max-width: 340px;
-      width: 100%;
-      background: var(--bg-panel);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 22px 20px;
       text-align: center;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 20px 22px;
       box-shadow: var(--shadow-soft);
     }
 
-    .empty-state-logo {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: #111317;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 12px;
-    }
-
-    .empty-state-title {
-      font-size: 16px;
-      font-weight: 700;
+    .empty-state-card h3 {
+      font-size: 15px;
       margin-bottom: 6px;
     }
 
-    .empty-state-desc {
+    .empty-state-card p {
       font-size: 13px;
+      color: var(--text-muted);
       line-height: 1.45;
-      color: var(--text-secondary);
     }
 
-    /* Пузыри сообщений */
     .msg-row {
       display: flex;
       flex-direction: column;
@@ -535,15 +471,13 @@
 
     .msg-row.out {
       align-self: flex-end;
-      align-items: flex-end;
     }
 
     .msg-row.in {
       align-self: flex-start;
-      align-items: flex-start;
     }
 
-    .msg-row.system {
+    .msg-row.sys {
       align-self: center;
       max-width: 90%;
     }
@@ -551,10 +485,10 @@
     .msg-bubble {
       padding: 10px 14px;
       border-radius: 16px;
-      font-size: 14.5px;
-      line-height: 1.42;
+      font-size: 14px;
+      line-height: 1.45;
       word-wrap: break-word;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
       border: 1px solid var(--border-color);
     }
 
@@ -568,21 +502,19 @@
       border-bottom-left-radius: 4px;
     }
 
-    .msg-system-pill {
+    .msg-row.sys .msg-bubble {
+      background: var(--bg-glass);
+      color: var(--text-muted);
       font-size: 12px;
-      color: var(--text-secondary);
-      background: var(--bg-panel);
-      border: 1px solid var(--border-color);
       padding: 6px 12px;
       border-radius: 999px;
       text-align: center;
     }
 
-    /* Фото в чате без чёрной рамки */
-    .msg-photo-wrap {
+    .msg-photo-box {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .msg-photo-img {
@@ -597,42 +529,43 @@
     .msg-photo-actions {
       display: flex;
       gap: 8px;
-      margin-top: 4px;
     }
 
-    .photo-action-btn {
-      font-size: 12px;
-      font-weight: 600;
+    .photo-mini-btn {
+      flex: 1;
       padding: 5px 10px;
       border-radius: 8px;
       border: 1px solid var(--border-color);
-      background: var(--bg-panel);
-      color: var(--text-primary);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 12px;
       cursor: pointer;
     }
 
-    .photo-action-btn.danger {
-      color: var(--danger);
+    .photo-mini-btn.del:hover {
+      color: #dc2626;
+      border-color: rgba(220, 38, 38, 0.3);
     }
 
     .msg-meta {
       font-size: 11px;
       color: var(--text-muted);
       margin-top: 4px;
-      padding: 0 4px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 4px;
     }
 
     /* Нижняя панель ввода */
     .input-bar {
+      padding: 10px 14px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-color);
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 14px calc(10px + var(--safe-bottom));
-      background: var(--bg-header);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--border-color);
-      z-index: 10;
     }
 
     .attach-btn {
@@ -640,8 +573,8 @@
       height: 40px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
-      background: var(--bg-panel);
-      color: var(--text-secondary);
+      background: var(--bg-card);
+      color: var(--text-main);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -654,12 +587,11 @@
       height: 40px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
-      background: var(--bg-input);
-      color: var(--text-primary);
+      background: var(--bg-card);
+      color: var(--text-main);
       padding: 0 14px;
-      font-size: 14.5px;
+      font-size: 14px;
       outline: none;
-      min-width: 0;
     }
 
     .msg-input:disabled {
@@ -667,75 +599,68 @@
       cursor: not-allowed;
     }
 
-    /* Единственный элемент летнего салатово-зелёного цвета */
     .send-btn {
       width: 42px;
       height: 40px;
       border-radius: 12px;
       border: none;
-      background: var(--send-btn-bg);
-      color: var(--send-btn-text);
+      background: var(--accent-send);
+      color: var(--accent-send-text);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(163, 230, 53, 0.32);
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: background 0.18s ease, transform 0.1s ease;
     }
 
     .send-btn:hover {
-      background: var(--send-btn-hover);
+      background: var(--accent-send-hover);
     }
 
     .send-btn:active {
-      transform: scale(0.94);
-    }
-
-    .send-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+      transform: scale(0.96);
     }
 
     /* Модальные окна */
-    .modal-overlay {
+    .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
+      z-index: 100;
       background: rgba(15, 23, 42, 0.45);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
-      z-index: 100;
       align-items: center;
       justify-content: center;
       padding: 16px;
     }
 
-    .modal-overlay.open {
+    .modal-backdrop.open {
       display: flex;
     }
 
     .modal-card {
       width: 100%;
-      max-width: 420px;
-      max-height: 88dvh;
+      max-width: 430px;
+      max-height: 88vh;
       overflow-y: auto;
-      background: var(--bg-panel);
+      background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
+      border-radius: 20px;
       padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      box-shadow: var(--shadow-soft);
     }
 
-    .modal-header {
+    .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 14px;
     }
 
-    .modal-title {
-      font-size: 17px;
+    .modal-head h3 {
+      font-size: 16px;
       font-weight: 700;
     }
 
@@ -744,8 +669,8 @@
       height: 30px;
       border-radius: 8px;
       border: none;
-      background: rgba(128, 128, 128, 0.1);
-      color: var(--text-primary);
+      background: transparent;
+      color: var(--text-muted);
       font-size: 18px;
       cursor: pointer;
     }
@@ -754,143 +679,105 @@
       display: block;
       font-size: 12px;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: var(--text-muted);
       margin-bottom: 6px;
       margin-top: 12px;
     }
 
     .text-input {
       width: 100%;
-      height: 40px;
+      padding: 10px 12px;
       border-radius: 11px;
       border: 1px solid var(--border-color);
-      background: var(--bg-input);
-      color: var(--text-primary);
-      padding: 0 12px;
+      background: var(--bg-main);
+      color: var(--text-main);
       font-size: 14px;
       outline: none;
     }
 
-    .btn-primary {
+    .primary-btn {
       width: 100%;
-      height: 42px;
+      margin-top: 14px;
+      padding: 11px 14px;
       border-radius: 12px;
       border: none;
-      background: #14171a;
+      background: #18181b;
       color: #ffffff;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      margin-top: 14px;
     }
 
-    body.dark .btn-primary {
-      background: #f1f5f9;
-      color: #0f1216;
+    body.dark .primary-btn {
+      background: #f8fafc;
+      color: #0f172a;
     }
 
-    .btn-secondary {
+    .secondary-btn {
       width: 100%;
-      height: 40px;
+      margin-top: 8px;
+      padding: 10px 14px;
       border-radius: 12px;
       border: 1px solid var(--border-color);
-      background: transparent;
-      color: var(--text-primary);
-      font-size: 13.5px;
-      font-weight: 600;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
-      margin-top: 8px;
     }
 
-    .info-box {
+    .hint-box {
       font-size: 12.5px;
-      line-height: 1.45;
-      color: var(--text-secondary);
-      background: rgba(128, 128, 128, 0.07);
-      border-radius: 12px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      background: var(--bg-main);
       padding: 11px 12px;
-      margin-top: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
     }
 
-    .genuine-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #16a34a;
-      background: rgba(22, 163, 74, 0.1);
-      padding: 6px 11px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-    }
-
-    .terms-scroll {
-      max-height: 150px;
-      overflow-y: auto;
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--text-secondary);
-      background: rgba(128, 128, 128, 0.06);
-      border-radius: 10px;
-      padding: 10px;
-      margin-top: 8px;
-    }
-
-    /* Профиль с красивым круглым превью */
+    /* Профиль с круглым предпросмотром */
     .avatar-picker-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 10px;
-      margin: 8px 0 4px;
+      margin: 10px 0 14px;
     }
 
-    .avatar-preview-circle {
-      width: 78px;
-      height: 78px;
+    .avatar-preview-lg {
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
-      background: rgba(128, 128, 128, 0.14);
+      background: rgba(100, 116, 139, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
-      font-weight: 700;
-      position: relative;
       overflow: hidden;
-      cursor: pointer;
-      border: 2px solid var(--border-color);
+      position: relative;
+      font-size: 26px;
+      font-weight: 700;
+      border: 1px solid var(--border-color);
     }
 
-    .avatar-preview-circle img {
+    .avatar-preview-lg img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
 
-    .choose-photo-btn {
-      padding: 7px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-input);
-      color: var(--text-primary);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    /* Окно аудиовызова */
+    /* Окно звонка с приглушёнными кнопками */
     .call-card {
       text-align: center;
       padding: 26px 20px;
     }
 
     .call-avatar-lg {
-      width: 74px;
-      height: 74px;
+      width: 76px;
+      height: 76px;
       border-radius: 50%;
-      background: rgba(128, 128, 128, 0.16);
-      margin: 0 auto 12px;
+      margin: 0 auto 14px;
+      background: rgba(100, 116, 139, 0.15);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -905,70 +792,116 @@
       object-fit: cover;
     }
 
+    .call-peer-name {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .call-state-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
     .call-controls {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 14px;
-      margin-top: 20px;
+      flex-wrap: wrap;
     }
 
-    .call-circle-btn {
-      height: 48px;
-      padding: 0 20px;
-      border-radius: 999px;
+    .call-btn-muted-accept {
+      padding: 11px 20px;
+      border-radius: 14px;
       border: none;
+      background: var(--call-btn-accept);
+      color: #f8fafc;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
+      transition: background 0.18s ease;
+    }
+
+    .call-btn-muted-accept:hover {
+      background: var(--call-btn-accept-hover);
+    }
+
+    .call-btn-muted-decline {
+      padding: 11px 20px;
+      border-radius: 14px;
+      border: none;
+      background: var(--call-btn-decline);
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .call-btn-muted-decline:hover {
+      background: var(--call-btn-decline-hover);
+    }
+
+    .call-btn-neutral {
+      padding: 11px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Полноэкранный просмотр фото */
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 76vh;
+      border-radius: 14px;
+      display: block;
+      margin: 0 auto 14px;
+    }
+
+    .genuine-badge {
+      color: #16a34a;
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 10px;
+      display: flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
     }
 
-    .call-accept {
-      background: #16a34a;
-      color: #ffffff;
+    .terms-scroll {
+      max-height: 190px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      background: var(--bg-main);
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      margin-top: 8px;
     }
 
-    .call-hangup {
-      background: #dc2626;
-      color: #ffffff;
-    }
-
-    .call-mute {
-      background: rgba(128, 128, 128, 0.14);
-      color: var(--text-primary);
-    }
-
-    /* Полноэкранный предпросмотр фото */
-    .lightbox-img {
-      max-width: 94vw;
-      max-height: 76dvh;
-      border-radius: 14px;
-      display: block;
-      margin: 0 auto;
-    }
-
-    /* Экран блокировки за нарушения */
+    /* Блокировка нарушителя */
     .lockout-screen {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 99999;
-      background: #0f1216;
+      background: #0f172a;
       color: #f8fafc;
       align-items: center;
       justify-content: center;
       text-align: center;
       padding: 24px;
     }
-    .lockout-screen.active {
-      display: flex;
-    }
 
-    /* Адаптация под смартфоны (iPhone и Android) */
+    /* Адаптация для смартфонов */
     @media (max-width: 768px) {
       .sidebar {
         position: fixed;
@@ -976,29 +909,23 @@
         left: 0;
         bottom: 0;
         transform: translateX(-100%);
-        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.18);
+        box-shadow: 12px 0 35px rgba(15, 23, 42, 0.16);
       }
 
       .sidebar.open {
         transform: translateX(0);
       }
 
-      .sidebar-backdrop.open {
-        display: block;
-      }
-
       .mobile-menu-btn {
-        display: flex;
+        display: inline-flex;
       }
 
-      .call-btn-label {
+      .call-label-text {
         display: none;
       }
 
-      .call-btn {
-        width: 38px;
-        padding: 0;
-        justify-content: center;
+      .call-trigger-btn {
+        padding: 0 10px;
       }
 
       .msg-row {
@@ -1008,230 +935,227 @@
   </style>
 </head>
 <body>
-  <div id="integrityBanner" class="integrity-banner">
-    Неоригинальная сборка! Лучше скачайте оригинал!
-  </div>
+  <div id="tamperBanner" class="tamper-banner">Неоригинальная сборка! Лучше скачайте оригинал!</div>
+  <div id="bgPatternLayer" class="bg-pattern-layer"></div>
 
-  <div id="lockoutScreen" class="lockout-screen">
-    <div style="max-width: 360px;">
-      <h2 style="margin-bottom: 10px; color: #ef4444;">Доступ заблокирован</h2>
-      <p style="font-size: 14px; line-height: 1.5; color: #cbd5e1;">
-        Обнаружена попытка передачи запрещённого контента. Работа приложения в данном браузере необратимо прекращена согласно Пользовательскому соглашению.
-      </p>
-    </div>
-  </div>
+  <!-- Скрытый аудио-плеер для живого голоса собеседника WebRTC -->
+  <audio id="remoteAudio" autoplay playsinline></audio>
 
   <div class="app-shell">
-    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
-
-    <!-- Боковая панель слева -->
+    <!-- Левая боковая панель -->
     <aside id="sidebar" class="sidebar">
-      <div class="sidebar-brand">
-        <div class="brand-logo" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8" />
-            <path d="M8.5 8.5H15.5M12 8.5V16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
+      <div class="sidebar-top">
+        <div class="brand-box">
+          <div class="brand-logo" aria-label="TokenChat">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M8 8.5H16M12 8.5V16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="brand-title">TokenChat</span>
         </div>
-        <span class="brand-title">TokenChat</span>
+
+        <div class="sidebar-actions">
+          <button class="icon-btn" id="openCloudBtn" title="Подключить облако">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="clearChatBtn" title="Очистить текущий чат">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="themeToggleBtn" title="Сменить тему">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </button>
+          <button class="icon-btn" id="openSettingsBtn" title="Настройки и информация">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <!-- Кнопки управления приложением -->
-      <div class="sidebar-tools">
-        <button id="btnOpenCloud" class="tool-btn" title="Подключить облако" aria-label="Подключить облако">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-          </svg>
-        </button>
-        <button id="btnClearChat" class="tool-btn" title="Очистить текущий чат" aria-label="Очистить текущий чат">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14Z"/>
-          </svg>
-        </button>
-        <button id="btnToggleTheme" class="tool-btn" title="Сменить тему" aria-label="Сменить тему">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
-        </button>
-        <button id="btnOpenSettings" class="tool-btn" title="Настройки и информация" aria-label="Настройки и информация">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
-          </svg>
-        </button>
-      </div>
-
-      <div class="sidebar-section-label">Чаты</div>
       <div id="chatList" class="chat-list"></div>
 
-      <!-- Мой профиль внизу слева -->
       <div id="myProfileBar" class="my-profile-bar" title="Редактировать мой профиль">
-        <div id="myAvatarBox" class="avatar">Я</div>
-        <div id="myProfileName" class="my-profile-name">Я</div>
-        <div class="edit-pencil" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
-          </svg>
+        <div class="my-profile-left">
+          <div id="myAvatarSmall" class="avatar-circle">Я</div>
+          <div id="myNameSmall" class="my-profile-name">Мой профиль</div>
         </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted); flex-shrink: 0;">
+          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+        </svg>
       </div>
     </aside>
 
-    <!-- Правая рабочая область чата -->
-    <main class="main-area">
-      <div id="chatPatternBg" class="chat-pattern-bg"></div>
-
+    <!-- Правая область чата -->
+    <main id="chatMain" class="chat-main">
       <header class="chat-header">
         <div class="header-left">
-          <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Меню">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M4 7h16M4 12h16M4 17h16"/>
+          <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" aria-label="Меню">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M4 6h16M4 12h16M4 18h16"/>
             </svg>
           </button>
-          <div id="headerAvatar" class="avatar">Л</div>
-          <div class="header-peer-info">
-            <div id="headerPeerName" class="header-peer-name">Локальный чат</div>
-            <div id="headerStatus" class="header-status">Локальный режим</div>
+          <div id="headerAvatar" class="avatar-circle">Л</div>
+          <div class="peer-meta">
+            <div id="headerTitle" class="peer-title">Локальный чат</div>
+            <div id="headerStatus" class="peer-status">Локальный режим</div>
           </div>
         </div>
 
-        <button id="btnAudioCall" class="call-btn" aria-label="Аудиовызов">
+        <button id="startCallBtn" class="call-trigger-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
           </svg>
-          <span class="call-btn-label">Аудиовызов</span>
+          <span class="call-label-text">Аудиовызов</span>
         </button>
       </header>
 
-      <div id="adBanner" class="ad-banner">
-        <span>Рекламный блок • Пробный период 30 дней завершён</span>
-        <span id="adDisableLink" class="ad-disable-link">Отключить за 99 ₽/мес</span>
+      <div id="adStrip" class="ad-strip">
+        <span>Бесплатный период завершён • Рекламный блок РСЯ</span>
+        <button id="openSubFromBanner">Отключить за 99 ₽/мес</button>
       </div>
 
-      <section id="messagesContainer" class="messages-container"></section>
+      <div id="messagesWrap" class="messages-wrap"></div>
 
-      <form id="messageForm" class="input-bar" autocomplete="off">
-        <input type="file" id="photoInput" accept="image/*" hidden />
-        <button type="button" id="btnAttachPhoto" class="attach-btn" title="Отправить фото" aria-label="Отправить фото">
+      <div class="input-bar">
+        <input type="file" id="photoFileInput" accept="image/*" hidden />
+        <button id="attachPhotoBtn" class="attach-btn" title="Отправить фото">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
           </svg>
         </button>
-        <input id="messageInput" class="msg-input" type="text" placeholder="Сообщение..." />
-        <button id="sendBtn" class="send-btn" type="submit" aria-label="Отправить">
+        <input id="msgInput" class="msg-input" type="text" placeholder="Написать сообщение..." autocomplete="off" />
+        <button id="sendBtn" class="send-btn" title="Отправить">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/>
+            <path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>
           </svg>
         </button>
-      </form>
+      </div>
     </main>
   </div>
 
-  <!-- Аудиоэлемент для живого голоса WebRTC -->
-  <audio id="remoteAudio" autoplay playsinline></audio>
-
   <!-- Модальное окно: Подключение облака -->
-  <div id="cloudModal" class="modal-overlay">
+  <div id="cloudModal" class="modal-backdrop">
     <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-title">Подключить облако</span>
-        <button class="modal-close" data-close="cloudModal">&times;</button>
+      <div class="modal-head">
+        <h3>Подключить облако</h3>
+        <button class="modal-close" data-close="cloudModal">✕</button>
       </div>
-      <div class="genuine-badge">✓ Подлинный TokenChat • Оригинальная сборка</div>
-      <div class="info-box">
-        Вставьте GitHub-токен (только право <b>gist</b>) и нажмите <b>«Создать чат»</b> — приложение сгенерирует ключ и приглашение для одного собеседника. Если у вас уже есть ссылка или ключ от друга — вставьте ниже.
+      <div class="genuine-badge">● Подлинный TokenChat • Оригинальная сборка</div>
+      <div class="hint-box">
+        <strong>1.</strong> Введите ваш GitHub-токен (с правом <code>gist</code>) и нажмите «Создать чат» — система сформирует зашифрованный канал на двоих и ссылку-приглашение для собеседника.
       </div>
-      <label class="field-label" for="tokenInput">GitHub-токен или ключ приглашения</label>
-      <input id="tokenInput" class="text-input" type="password" placeholder="ghp_... или TC-INVITE:..." autocomplete="off" />
-      <button id="btnCreateCloudChat" class="btn-primary">Создать чат / Подключить</button>
 
-      <div id="inviteResultBox" style="display: none; margin-top: 14px;">
-        <div class="info-box" style="color: var(--text-primary);">
-          Чат создан. Передайте собеседнику ссылку или ключ (буфер очистится через 2 мин):
+      <label class="field-label" for="tokenInput">GitHub-токен (Создатель)</label>
+      <input id="tokenInput" class="text-input" type="password" placeholder="ghp_..." autocomplete="off" />
+      <button id="createCloudChatBtn" class="primary-btn">Создать приватный чат</button>
+
+      <div id="inviteResultBox" style="display:none; margin-top: 14px;">
+        <div class="hint-box" style="margin-bottom: 8px;">
+          Приглашение готово. Передайте ссылку собеседнику (или ключ, если у него уже установлена иконка на рабочем столе). Буфер очистится через 2 мин.
         </div>
-        <button id="btnCopyInviteLink" class="btn-primary">Скопировать ссылку-приглашение</button>
-        <button id="btnCopyInviteKey" class="btn-secondary">Скопировать ключ (для иконки на экране)</button>
+        <button id="copyInviteLinkBtn" class="secondary-btn">Скопировать ссылку-приглашение</button>
+        <button id="copyInviteKeyBtn" class="secondary-btn">Скопировать ключ приглашения</button>
       </div>
+
+      <hr style="border:none; border-top:1px solid var(--border-color); margin: 16px 0;" />
+      <label class="field-label" for="pasteInviteInput">Вход по ключу приглашения (Гость)</label>
+      <input id="pasteInviteInput" class="text-input" type="text" placeholder="Вставьте TC-INVITE:... или ссылку" autocomplete="off" />
+      <button id="joinByInviteBtn" class="secondary-btn">Войти по приглашению</button>
     </div>
   </div>
 
   <!-- Модальное окно: Мой профиль -->
-  <div id="profileModal" class="modal-overlay">
+  <div id="profileModal" class="modal-backdrop">
     <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-title">Мой профиль</span>
-        <button class="modal-close" data-close="profileModal">&times;</button>
+      <div class="modal-head">
+        <h3>Мой профиль</h3>
+        <button class="modal-close" data-close="profileModal">✕</button>
       </div>
       <div class="avatar-picker-wrap">
-        <div id="profileAvatarPreview" class="avatar-preview-circle">Я</div>
+        <div id="profilePreviewCircle" class="avatar-preview-lg">Я</div>
         <input type="file" id="avatarFileInput" accept="image/*" hidden />
-        <button type="button" id="btnChooseAvatar" class="choose-photo-btn">Выбрать фото</button>
+        <button id="chooseAvatarBtn" class="secondary-btn" style="width:auto; padding: 7px 16px;">Выбрать фото</button>
       </div>
-      <label class="field-label" for="profileNameInput">Ваше имя в чате</label>
-      <input id="profileNameInput" class="text-input" type="text" maxlength="28" placeholder="Введите имя" />
-      <button id="btnSaveProfile" class="btn-primary">Сохранить</button>
-    </div>
-  </div>
-
-  <!-- Модальное окно: Настройки, подписка и соглашение -->
-  <div id="settingsModal" class="modal-overlay">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-title">Настройки и информация</span>
-        <button class="modal-close" data-close="settingsModal">&times;</button>
-      </div>
-      <div class="genuine-badge">✓ Подлинный TokenChat • Оригинальная сборка</div>
-
-      <div class="info-box">
-        <b>Статус подписки:</b> <span id="subStatusText">Бесплатный период (осталось 30 дн.)</span><br/>
-        Отключение рекламы: <b>99 ₽/мес</b> (Robokassa: СБП, карты РФ и зарубежные карты).
-      </div>
-      <button id="btnPaySub" class="btn-primary">Оплатить 99 ₽/мес (Robokassa)</button>
-      <div style="display: flex; gap: 8px; margin-top: 8px;">
-        <input id="promoCodeInput" class="text-input" type="text" placeholder="Код активации подписки" />
-        <button id="btnActivateCode" class="btn-secondary" style="width: auto; padding: 0 14px; margin-top: 0;">ОК</button>
-      </div>
-
-      <div class="field-label">Резервная копия переписки</div>
-      <div style="display: flex; gap: 8px;">
-        <button id="btnExportBackup" class="btn-secondary" style="margin-top: 0;">Сохранить копию</button>
-        <button id="btnImportBackup" class="btn-secondary" style="margin-top: 0;">Восстановить из копии</button>
-        <input type="file" id="backupFileInput" accept=".tcbackup,.json" hidden />
-      </div>
-
-      <div class="field-label">Пользовательское соглашение и контакты</div>
-      <div class="terms-scroll">
-        1. TokenChat является программным интерфейсом для шифрования переписки (AES-256-GCM) с хранением данных исключительно на устройстве пользователя и в его личном хранилище GitHub Gist.<br/>
-        2. Разработчик не имеет доступа к токенам, ключам и переписке пользователей.<br/>
-        3. Запрещено использование приложения для угроз, мошенничества, вымогательства и распространения противоправного контента. При нарушении доступ блокируется без возврата средств.<br/>
-        4. Почта для связи и поддержки: <b>support@tokenchat.ru</b>
-      </div>
+      <label class="field-label" for="myNameInput">Ваше имя в чате</label>
+      <input id="myNameInput" class="text-input" type="text" maxlength="28" placeholder="Введите имя" />
+      <button id="saveProfileBtn" class="primary-btn">Сохранить профиль</button>
     </div>
   </div>
 
   <!-- Модальное окно: Аудиовызов -->
-  <div id="callModal" class="modal-overlay">
+  <div id="callModal" class="modal-backdrop">
     <div class="modal-card call-card">
-      <div id="callPeerAvatar" class="call-avatar-lg">Т</div>
-      <div id="callPeerName" style="font-size: 17px; font-weight: 700;">Собеседник</div>
-      <div id="callStateText" style="font-size: 13.5px; color: var(--text-secondary); margin-top: 6px;">
-        Для звонка подключите облако
-      </div>
-      <div id="callTimerText" style="font-size: 15px; font-weight: 700; margin-top: 6px; display: none;">00:00</div>
+      <div id="callAvatar" class="call-avatar-lg">Т</div>
+      <div id="callPeerName" class="call-peer-name">Аудиовызов</div>
+      <div id="callStateText" class="call-state-text">Идёт вызов...</div>
       <div id="callControls" class="call-controls"></div>
     </div>
   </div>
 
-  <!-- Модальное окно: Предпросмотр фото -->
-  <div id="photoPreviewModal" class="modal-overlay">
-    <div class="modal-card" style="max-width: 96vw; text-align: center;">
-      <div class="modal-header">
-        <span class="modal-title">Просмотр фото</span>
-        <button class="modal-close" data-close="photoPreviewModal">&times;</button>
+  <!-- Модальное окно: Полноэкранный просмотр фото -->
+  <div id="photoModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 520px; text-align: center;">
+      <div class="modal-head">
+        <h3>Просмотр фото</h3>
+        <button class="modal-close" data-close="photoModal">✕</button>
       </div>
       <img id="lightboxImg" class="lightbox-img" src="" alt="Фото" />
-      <div style="display: flex; gap: 10px; justify-content: center; margin-top: 14px;">
-        <button id="btnLightboxDownload" class="btn-primary" style="width: auto; padding: 0 18px; margin-top: 0;">Скачать</button>
-        <button id="btnLightboxDelete" class="btn-secondary" style="width: auto; padding: 0 18px; margin-top: 0; color: var(--danger);">Удалить</button>
+      <div style="display:flex; gap:10px;">
+        <button id="lightboxDownloadBtn" class="primary-btn" style="margin-top:0;">Скачать и удалить</button>
+        <button id="lightboxDeleteBtn" class="secondary-btn" style="margin-top:0;">Удалить</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Настройки, подписка, резервные копии и соглашение -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Настройки и информация</h3>
+        <button class="modal-close" data-close="settingsModal">✕</button>
+      </div>
+
+      <div class="genuine-badge">● Подлинный TokenChat • Оригинальная сборка</div>
+      <div id="subStatusBox" class="hint-box"></div>
+      <button id="paySubBtn" class="primary-btn">Оплатить 99 ₽/мес (Robokassa • СБП / Карты)</button>
+
+      <label class="field-label" for="promoCodeInput">Код активации подписки</label>
+      <div style="display:flex; gap:8px;">
+        <input id="promoCodeInput" class="text-input" type="text" placeholder="Введите код" />
+        <button id="activateCodeBtn" class="secondary-btn" style="width:auto; margin-top:0;">ОК</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button id="exportBackupBtn" class="secondary-btn" style="margin-top:0;">Сохранить копию</button>
+        <button id="importBackupBtn" class="secondary-btn" style="margin-top:0;">Восстановить из копии</button>
+        <input type="file" id="backupFileInput" accept=".tcbackup,.json" hidden />
+      </div>
+      <div id="backupInfoMsg" style="font-size:12px; color:#16a34a; margin-top:6px;"></div>
+
+      <div class="field-label">Пользовательское соглашение и контакты</div>
+      <div class="terms-scroll">
+        <strong>1. Общие положения.</strong> TokenChat предоставляет автономный клиентский интерфейс для обмена зашифрованными сообщениями (AES-256-GCM) и прямых голосовых соединений (WebRTC) без централизованного хранения переписки на серверах разработчика.<br><br>
+        <strong>2. Ответственность пользователя.</strong> Пользователь самостоятельно обеспечивает сохранность своих токенов доступа, ключей приглашения и резервных копий. Запрещается использование программного обеспечения для распространения угроз, мошенничества, вымогательства и любой противоправной информации. При выявлении нарушений система безопасности автоматически блокирует работу приложения в браузере нарушителя.<br><br>
+        <strong>3. Подписка и оплата.</strong> Первые 30 дней предоставляются бесплатно без рекламных блоков. По истечении пробного периода пользователь может продолжить бесплатное использование с отображением рекламного блока или отключить рекламу за 99 ₽/мес через платёжный шлюз Robokassa. При блокировке за нарушение правил безопасности возврат средств не производится.<br><br>
+        <strong>4. Контакты разработчика:</strong> support@tokenchat.ru
+      </div>
+    </div>
+  </div>
+
+  <!-- Экран блокировки за нарушение правил -->
+  <div id="lockoutScreen" class="lockout-screen">
+    <div style="max-width: 380px;">
+      <h2 style="margin-bottom: 10px;">Доступ заблокирован</h2>
+      <p style="font-size: 14px; color: #94a3b8; line-height: 1.5;">
+        Обнаружена попытка отправки запрещённого контента или угроз. В соответствии с Пользовательским соглашением работа TokenChat в этом браузере необратимо прекращена.
+      </p>
     </div>
   </div>
 
@@ -1239,240 +1163,267 @@
     (function () {
       'use strict';
 
-      /* === КОНСТАНТЫ И СОСТОЯНИЕ === */
       const STORAGE_KEY = 'tokenchat_state_v4';
-      const LOCK_KEY = 'tokenchat_locked_permanently';
-      const DEVICE_ID_KEY = 'tokenchat_device_id';
+      const LOCKOUT_KEY = 'tokenchat_locked_v1';
       const OFFICIAL_REPO_RAW = 'https://raw.githubusercontent.com/la-perla-seniorita-studio/tokenchat/main/index.html';
 
-      if (localStorage.getItem(LOCK_KEY) === '1') {
-        document.getElementById('lockoutScreen').classList.add('active');
+      if (localStorage.getItem(LOCKOUT_KEY) === '1') {
+        document.getElementById('lockoutScreen').style.display = 'flex';
         return;
       }
 
-      let deviceId = localStorage.getItem(DEVICE_ID_KEY);
-      if (!deviceId) {
-        deviceId = 'dev_' + crypto.randomUUID();
-        localStorage.setItem(DEVICE_ID_KEY, deviceId);
+      /* Генерация уникального ID устройства */
+      function getDeviceId() {
+        let id = localStorage.getItem('tc_device_id');
+        if (!id) {
+          id = 'dev_' + crypto.getRandomValues(new Uint32Array(2)).join('_');
+          localStorage.setItem('tc_device_id', id);
+        }
+        return id;
       }
 
+      const DEVICE_ID = getDeviceId();
+
+      /* Состояние приложения */
       let state = {
         theme: 'light',
-        profile: { name: 'Я', avatar: '' },
-        installedAt: Date.now(),
-        subUntil: 0,
-        activeChatId: 'local_main',
+        firstLaunchTs: Date.now(),
+        subUntilTs: 0,
+        profile: {
+          name: 'Я',
+          avatar: ''
+        },
+        activeChatId: 'local_default',
         chats: [
           {
-            id: 'local_main',
+            id: 'local_default',
             type: 'local',
             role: 'local',
             peerName: 'Локальный чат',
             peerAvatar: '',
             confirmed: false,
             deletedByPeer: false,
+            gistId: '',
+            token: '',
+            secretKey: '',
             messages: []
           }
         ]
       };
 
-      let pendingAvatarData = '';
-      let activeLightbox = null;
-      let isSending = false;
-      let pollTimer = null;
-
-      /* Переменные WebRTC аудиовызова */
-      let pc = null;
-      let localStream = null;
-      let toneTimer = null;
-      let callTimeout = null;
-      let callDurationTimer = null;
-      let callSeconds = 0;
-      let isMuted = false;
-      let activeCallChatId = null;
-      let activeCallId = null;
-      let processedRemoteCandidates = new Set();
-
-      /* === ВРЕМЯ СУТОК ДЛЯ МЕРЦАЮЩЕГО ФОНА === */
-      function updatePatternTintByTime() {
-        const hour = new Date().getHours();
-        let tint = 'rgba(22, 163, 74, 0.075)'; // до 14:00 бледно-зелёный
-        if (hour >= 14 && hour < 19) {
-          tint = 'rgba(147, 51, 234, 0.075)'; // 14:00–19:00 бледно-лиловый
-        } else if (hour >= 19 || hour < 6) {
-          tint = 'rgba(30, 58, 138, 0.11)'; // 19:00–утро неяркий тёмно-синий
-        }
-        document.documentElement.style.setProperty('--pattern-tint', tint);
-      }
-      updatePatternTintByTime();
-      setInterval(updatePatternTintByTime, 60000);
-
-      /* === ШИФРОВАНИЕ И ХРАНЕНИЕ === */
-      function saveState() {
-        // Гарантируем ровно один локальный чат
-        const locals = state.chats.filter(c => c.type === 'local');
-        if (locals.length === 0) {
-          state.chats.unshift({
-            id: 'local_main',
-            type: 'local',
-            role: 'local',
-            peerName: 'Локальный чат',
-            peerAvatar: '',
-            confirmed: false,
-            deletedByPeer: false,
-            messages: []
-          });
-        } else if (locals.length > 1) {
-          const keep = locals[0];
-          state.chats = [keep, ...state.chats.filter(c => c.type !== 'local')];
-        }
-        localStorage.setItem(STORAGE_KEY, btoa(unescape(encodeURIComponent(JSON.stringify(state)))));
-      }
-
+      /* Загрузка состояния */
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+            const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.chats)) {
               state = Object.assign(state, parsed);
             }
           }
         } catch (e) {}
-        saveState();
+
+        /* Гарантируем ровно один базовый Локальный чат */
+        const locals = state.chats.filter(c => c.id === 'local_default');
+        const others = state.chats.filter(c => c.id !== 'local_default' && c.type !== 'local');
+        const baseLocal = locals[0] || {
+          id: 'local_default',
+          type: 'local',
+          role: 'local',
+          peerName: 'Локальный чат',
+          peerAvatar: '',
+          confirmed: false,
+          deletedByPeer: false,
+          gistId: '',
+          token: '',
+          secretKey: '',
+          messages: []
+        };
+        state.chats = [baseLocal, ...others];
+        if (!state.chats.some(c => c.id === state.activeChatId)) {
+          state.activeChatId = 'local_default';
+        }
       }
 
-      async function deriveCryptoKey(secret) {
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      /* Оттенки фонового узора по времени суток */
+      function applyTimePatternTint() {
+        const hour = new Date().getHours();
+        const layer = document.getElementById('bgPatternLayer');
+        if (!layer) return;
+        if (hour < 14) {
+          layer.style.backgroundColor = 'rgba(34, 197, 94, 0.08)';
+        } else if (hour < 19) {
+          layer.style.backgroundColor = 'rgba(168, 85, 247, 0.08)';
+        } else {
+          layer.style.backgroundColor = 'rgba(30, 58, 138, 0.11)';
+        }
+      }
+
+      /* Шифрование AES-256-GCM */
+      async function deriveCryptoKey(secretStr) {
         const enc = new TextEncoder();
-        const mat = await crypto.subtle.importKey('raw', enc.encode(secret), 'PBKDF2', false, ['deriveKey']);
-        return crypto.subtle.deriveKey(
-          { name: 'PBKDF2', salt: enc.encode('TokenChatSalt2026'), iterations: 80000, hash: 'SHA-256' },
-          mat,
-          { name: 'AES-GCM', length: 256 },
-          false,
-          ['encrypt', 'decrypt']
-        );
+        const hash = await crypto.subtle.digest('SHA-256', enc.encode(secretStr));
+        return crypto.subtle.importKey('raw', hash, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
       }
 
-      async function encryptText(plain, secret) {
-        const key = await deriveCryptoKey(secret);
+      async function encryptPayload(obj, secretStr) {
+        const key = await deriveCryptoKey(secretStr);
         const iv = crypto.getRandomValues(new Uint8Array(12));
-        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plain));
+        const encoded = new TextEncoder().encode(JSON.stringify(obj));
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
         const combined = new Uint8Array(iv.length + cipher.byteLength);
-        combined.set(iv);
+        combined.set(iv, 0);
         combined.set(new Uint8Array(cipher), iv.length);
         let bin = '';
         for (let i = 0; i < combined.length; i++) bin += String.fromCharCode(combined[i]);
         return btoa(bin);
       }
 
-      async function decryptText(b64, secret) {
-        const key = await deriveCryptoKey(secret);
+      async function decryptPayload(b64, secretStr) {
+        const key = await deriveCryptoKey(secretStr);
         const bin = atob(b64);
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         const iv = bytes.slice(0, 12);
         const data = bytes.slice(12);
-        const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
-        return new TextDecoder().decode(dec);
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+        return JSON.parse(new TextDecoder().decode(plain));
       }
 
-      /* === УМНЫЙ ФИЛЬТР БЕЗОПАСНОСТИ === */
-      function checkSafetyViolation(text) {
-        const t = (text || '').toLowerCase();
-        const forbiddenPatterns = [
-          /закладк[аиуе]|мефедрон|амфетамин|героин|кокаин/,
-          /взорв[ауе]|теракт|убью\s+тебя|расстрел/,
-          /цп\b|детск\w+\s+порн/,
-          /переведи\s+деньги\s+на\s+безопасн/
-        ];
-        return forbiddenPatterns.some(rx => rx.test(t));
+      /* Умный фильтр безопасности */
+      const BANNED_PATTERNS = [
+        /убью\s+тебя/i, /взорвать/i, /теракт/i, /наркотик/i, /закладк[аиу]\s+соль/i,
+        /детск\w*\s+порн/i, /суицид\s+инструкц/i
+      ];
+
+      function checkSafety(text) {
+        for (const rx of BANNED_PATTERNS) {
+          if (rx.test(text)) {
+            localStorage.setItem(LOCKOUT_KEY, '1');
+            localStorage.removeItem(STORAGE_KEY);
+            document.getElementById('lockoutScreen').style.display = 'flex';
+            return false;
+          }
+        }
+        return true;
       }
 
-      /* === GITHUB GIST API (БЕЗ КЭША ДЛЯ ВСЕХ БРАУЗЕРОВ) === */
-      async function githubRequest(url, token, options = {}) {
-        const sep = url.includes('?') ? '&' : '?';
-        const freshUrl = `${url}${sep}_nc=${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-        const res = await fetch(freshUrl, {
-          ...options,
+      /* GitHub Gist API без кэширования */
+      async function gistGet(gistId, token) {
+        const url = `https://api.github.com/gists/${gistId}?t=${Date.now()}`;
+        const res = await fetch(url, {
+          method: 'GET',
           cache: 'no-store',
           headers: {
             'Authorization': `token ${token}`,
-            'Accept': 'application/vnd.github+json',
-            'Content-Type': 'application/json',
-            ...(options.headers || {})
+            'Accept': 'application/vnd.github.v3+json'
           }
         });
-        if (res.status === 401) {
-          throw new Error('Срок действия GitHub-токена истёк или он недействителен. Создайте бессрочный токен с правом gist.');
-        }
-        if (!res.ok) {
-          throw new Error(`Ошибка сети GitHub (${res.status})`);
-        }
+        if (!res.ok) throw new Error('Gist HTTP ' + res.status);
         return res.json();
       }
 
-      /* === ОТРИСОВКА ИНТЕРФЕЙСА === */
+      async function gistPatch(gistId, token, filesObj) {
+        const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+          method: 'PATCH',
+          cache: 'no-store',
+          headers: {
+            'Authorization': `token ${token}`,
+            'Accept': 'application/vnd.github.v3+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ files: filesObj })
+        });
+        if (!res.ok) throw new Error('Gist PATCH ' + res.status);
+        return res.json();
+      }
+
+      async function gistCreate(token, filesObj) {
+        const res = await fetch('https://api.github.com/gists', {
+          method: 'POST',
+          cache: 'no-store',
+          headers: {
+            'Authorization': `token ${token}`,
+            'Accept': 'application/vnd.github.v3+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            description: 'TokenChat Encrypted Channel',
+            public: false,
+            files: filesObj
+          })
+        });
+        if (!res.ok) throw new Error('Gist CREATE ' + res.status);
+        return res.json();
+      }
+
       function getActiveChat() {
         return state.chats.find(c => c.id === state.activeChatId) || state.chats[0];
       }
 
-      function renderAvatarHtml(name, avatarUrl) {
-        if (avatarUrl) {
-          return `<img src="${avatarUrl}" alt="" />`;
-        }
-        const letter = (name || 'Ч').trim().charAt(0).toUpperCase();
-        return letter;
-      }
-
-      function renderSidebar() {
+      /* Отрисовка интерфейса */
+      function renderAll() {
         document.body.classList.toggle('dark', state.theme === 'dark');
-        const myAv = document.getElementById('myAvatarBox');
-        myAv.innerHTML = renderAvatarHtml(state.profile.name, state.profile.avatar);
-        document.getElementById('myProfileName').textContent = state.profile.name || 'Я';
 
+        /* Мой профиль внизу слева */
+        const myAv = document.getElementById('myAvatarSmall');
+        const myNm = document.getElementById('myNameSmall');
+        myNm.textContent = state.profile.name || 'Мой профиль';
+        myAv.innerHTML = state.profile.avatar
+          ? `<img src="${state.profile.avatar}" alt="Я" />`
+          : (state.profile.name || 'Я').charAt(0).toUpperCase();
+
+        /* Список чатов слева */
         const listEl = document.getElementById('chatList');
         listEl.innerHTML = '';
-
         state.chats.forEach(chat => {
           const item = document.createElement('div');
           item.className = 'chat-item' + (chat.id === state.activeChatId ? ' active' : '');
 
-          const titleText = chat.type === 'local'
+          const displayName = chat.type === 'local'
             ? 'Локальный чат'
-            : (chat.peerName || (chat.role === 'creator' ? 'Ожидание собеседника' : 'Создатель'));
+            : (chat.peerName || 'Новый чат');
 
           const roleLabel = chat.type === 'local'
             ? 'На устройстве'
             : (chat.role === 'creator' ? 'Создатель' : 'Гость');
 
-          const checkHtml = (chat.type !== 'local' && chat.confirmed && !chat.deletedByPeer)
-            ? '<span class="verified-check">✓</span>'
+          const checkHtml = (chat.type === 'cloud' && chat.confirmed && !chat.deletedByPeer)
+            ? '<span class="verified-check" title="Собеседник подключён">✓</span>'
             : '';
 
-          const delBtnHtml = chat.type !== 'local'
-            ? `<button type="button" class="chat-delete-btn" data-del-chat="${chat.id}" title="Удалить чат">&times;</button>`
+          const avHtml = chat.peerAvatar
+            ? `<img src="${chat.peerAvatar}" alt="" />`
+            : displayName.charAt(0).toUpperCase();
+
+          const delHtml = chat.type === 'cloud'
+            ? `<button class="chat-del-btn" data-del-chat="${chat.id}" title="Удалить чат">×</button>`
             : '';
 
           item.innerHTML = `
-            <div class="avatar">${renderAvatarHtml(titleText, chat.peerAvatar)}</div>
+            <div class="avatar-circle">${avHtml}</div>
             <div class="chat-item-info">
-              <div class="chat-item-top">
-                <span class="chat-item-name">${escapeHtml(titleText)}</span>
+              <div class="chat-item-name-row">
+                <span class="chat-item-name">${escapeHtml(displayName)}</span>
                 ${checkHtml}
               </div>
               <div class="chat-item-role">${roleLabel}</div>
             </div>
-            ${delBtnHtml}
+            ${delHtml}
           `;
 
           item.addEventListener('click', (e) => {
-            if (e.target.closest('[data-del-chat]')) return;
+            if (e.target && e.target.dataset && e.target.dataset.delChat) return;
             state.activeChatId = chat.id;
             saveState();
-            closeMobileSidebar();
+            document.getElementById('sidebar').classList.remove('open');
             renderAll();
-            if (chat.type !== 'local') syncCloudChat(chat, true);
           });
 
           const delBtn = item.querySelector('[data-del-chat]');
@@ -1485,324 +1436,168 @@
 
           listEl.appendChild(item);
         });
-      }
 
-      function renderHeaderAndMessages() {
-        const chat = getActiveChat();
+        /* Шапка активного чата */
+        const active = getActiveChat();
         const headerAv = document.getElementById('headerAvatar');
-        const headerName = document.getElementById('headerPeerName');
+        const headerTitle = document.getElementById('headerTitle');
         const headerStatus = document.getElementById('headerStatus');
-        const msgInput = document.getElementById('messageInput');
+        const msgInput = document.getElementById('msgInput');
         const sendBtn = document.getElementById('sendBtn');
-        const attachBtn = document.getElementById('btnAttachPhoto');
+        const attachBtn = document.getElementById('attachPhotoBtn');
 
-        const titleText = chat.type === 'local'
-          ? 'Локальный чат'
-          : (chat.peerName || (chat.role === 'creator' ? 'Ожидание собеседника' : 'Создатель'));
-
-        headerAv.innerHTML = renderAvatarHtml(titleText, chat.peerAvatar);
-        headerName.textContent = titleText;
-
-        if (chat.type === 'local') {
-          headerStatus.className = 'header-status';
+        if (active.type === 'local') {
+          headerTitle.textContent = 'Локальный чат';
           headerStatus.innerHTML = 'Локальный режим';
+          headerAv.textContent = 'Л';
           msgInput.disabled = false;
           sendBtn.disabled = false;
           attachBtn.disabled = false;
-        } else if (chat.deletedByPeer) {
-          headerStatus.className = 'header-status';
-          headerStatus.innerHTML = 'Чат закрыт собеседником';
-          msgInput.disabled = true;
-          sendBtn.disabled = true;
-          attachBtn.disabled = true;
         } else {
-          headerStatus.className = 'header-status protected';
-          headerStatus.innerHTML = '<span class="status-dot-green"></span>Защищено';
-          msgInput.disabled = false;
-          sendBtn.disabled = false;
-          attachBtn.disabled = false;
-        }
+          const pName = active.peerName || 'Ожидание собеседника...';
+          headerTitle.textContent = pName;
+          headerAv.innerHTML = active.peerAvatar
+            ? `<img src="${active.peerAvatar}" alt="" />`
+            : pName.charAt(0).toUpperCase();
 
-        const container = document.getElementById('messagesContainer');
-        container.innerHTML = '';
-
-        if (!chat.messages || chat.messages.length === 0) {
-          container.innerHTML = `
-            <div class="empty-state-card">
-              <div class="empty-state-logo">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-                  <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8" />
-                  <path d="M8.5 8.5H15.5M12 8.5V16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                </svg>
-              </div>
-              <div class="empty-state-title">${escapeHtml(titleText)}</div>
-              <div class="empty-state-desc">
-                ${chat.type === 'local'
-                  ? 'Записи шифруются на устройстве. Нажмите на облачко в меню слева, чтобы подключить собеседника.'
-                  : 'Сквозное шифрование AES-256 включено. Сообщения видны только вам и собеседнику.'}
-              </div>
-            </div>
-          `;
-          return;
-        }
-
-        chat.messages.forEach(msg => {
-          const row = document.createElement('div');
-          if (msg.kind === 'system') {
-            row.className = 'msg-row system';
-            row.innerHTML = `<div class="msg-system-pill">${escapeHtml(msg.text)}</div>`;
-            container.appendChild(row);
-            return;
-          }
-
-          const isOut = msg.senderId === deviceId;
-          row.className = 'msg-row ' + (isOut ? 'out' : 'in');
-
-          let bodyHtml = '';
-          if (msg.kind === 'photo') {
-            if (msg.photoStatus === 'downloaded') {
-              bodyHtml = `<div style="font-size:13px; color:var(--text-secondary);">Фото скачано и автоматически удалено</div>`;
-            } else if (msg.photoStatus === 'deleted') {
-              bodyHtml = `<div style="font-size:13px; color:var(--text-secondary);">Фото удалено</div>`;
-            } else if (msg.photoData) {
-              bodyHtml = `
-                <div class="msg-photo-wrap">
-                  <img class="msg-photo-img" src="${msg.photoData}" data-preview-msg="${msg.id}" alt="Фото" />
-                  <div class="msg-photo-actions">
-                    <button type="button" class="photo-action-btn" data-dl-msg="${msg.id}">Скачать</button>
-                    <button type="button" class="photo-action-btn danger" data-rm-msg="${msg.id}">Удалить</button>
-                  </div>
-                </div>
-              `;
-            } else {
-              bodyHtml = `<div style="font-size:13px; color:var(--text-secondary);">Загрузка фото...</div>`;
-            }
+          if (active.deletedByPeer) {
+            headerStatus.innerHTML = 'Чат удалён собеседником';
+            msgInput.disabled = true;
+            sendBtn.disabled = true;
+            attachBtn.disabled = true;
+          } else if (active.confirmed) {
+            headerStatus.innerHTML = '<span class="status-dot-green"></span><span>Защищено</span>';
+            msgInput.disabled = false;
+            sendBtn.disabled = false;
+            attachBtn.disabled = false;
           } else {
-            bodyHtml = escapeHtml(msg.text || '');
+            headerStatus.innerHTML = 'Ожидание подключения собеседника';
+            msgInput.disabled = false;
+            sendBtn.disabled = false;
+            attachBtn.disabled = false;
           }
+        }
 
-          const timeStr = new Date(msg.ts || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          row.innerHTML = `
-            <div class="msg-bubble">${bodyHtml}</div>
-            <div class="msg-meta">${timeStr}</div>
-          `;
-
-          const prevImg = row.querySelector('[data-preview-msg]');
-          if (prevImg) {
-            prevImg.addEventListener('click', () => openPhotoLightbox(chat.id, msg.id));
-          }
-          const dlBtn = row.querySelector('[data-dl-msg]');
-          if (dlBtn) {
-            dlBtn.addEventListener('click', () => downloadAndAutoDeletePhoto(chat.id, msg.id));
-          }
-          const rmBtn = row.querySelector('[data-rm-msg]');
-          if (rmBtn) {
-            rmBtn.addEventListener('click', () => deletePhotoOnly(chat.id, msg.id));
-          }
-
-          container.appendChild(row);
-        });
-
-        container.scrollTop = container.scrollHeight;
-      }
-
-      function renderAll() {
-        renderSidebar();
-        renderHeaderAndMessages();
+        renderMessages(active);
         updateSubscriptionUI();
       }
 
-      function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-      }
+      function renderMessages(chat) {
+        const wrap = document.getElementById('messagesWrap');
+        wrap.innerHTML = '';
 
-      /* === ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ (FETCH-MERGE-PUSH + ПРОФИЛИ) === */
-      async function syncCloudChat(chat, forceFull = false) {
-        if (!chat || chat.type === 'local' || !chat.token || !chat.gistId || !chat.secret) return;
-        try {
-          const gist = await githubRequest(`https://api.github.com/gists/${chat.gistId}`, chat.token);
-          const vaultFile = gist.files && gist.files['vault.enc'];
-          if (!vaultFile || !vaultFile.content) return;
+        if (!chat.messages || chat.messages.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state-card';
+          empty.innerHTML = chat.type === 'local'
+            ? '<h3>Локальный чат</h3><p>Переписка сохраняется в зашифрованном виде на устройстве. Нажмите на иконку облака в меню слева для приватного общения.</p>'
+            : `<h3>${escapeHtml(chat.peerName || 'Приватный канал')}</h3><p>Сквозное шифрование AES-256 активно. Отправьте сообщение или фото.</p>`;
+          wrap.appendChild(empty);
+          return;
+        }
 
-          const decrypted = JSON.parse(await decryptText(vaultFile.content, chat.secret));
-
-          // Проверка закрытия чата собеседником
-          if (decrypted.deletedBy && decrypted.deletedBy !== deviceId && !chat.deletedByPeer) {
-            chat.deletedByPeer = true;
-            chat.confirmed = false;
-            chat.messages.push({ id: 'sys_' + Date.now(), kind: 'system', text: 'Собеседник удалил этот чат. Сообщения больше не доставляются.', ts: Date.now() });
-            saveState();
-            if (state.activeChatId === chat.id) renderAll();
+        chat.messages.forEach(m => {
+          const row = document.createElement('div');
+          if (m.system) {
+            row.className = 'msg-row sys';
+            row.innerHTML = `<div class="msg-bubble">${escapeHtml(m.text)}</div>`;
+            wrap.appendChild(row);
             return;
           }
 
-          // Двусторонний обмен профилями Создателя и Гостя
-          let metaChanged = false;
-          if (chat.role === 'creator') {
-            if (!decrypted.creatorProfile || decrypted.creatorProfile.name !== state.profile.name || decrypted.creatorProfile.avatar !== state.profile.avatar) {
-              decrypted.creatorProfile = { id: deviceId, name: state.profile.name, avatar: state.profile.avatar };
-              metaChanged = true;
-            }
-            if (decrypted.guestProfile && decrypted.guestProfile.id) {
-              chat.confirmed = true;
-              if (decrypted.guestProfile.name) chat.peerName = decrypted.guestProfile.name;
-              if (decrypted.guestProfile.avatar !== undefined) chat.peerAvatar = decrypted.guestProfile.avatar;
-            }
-          } else if (chat.role === 'guest') {
-            if (!decrypted.guestProfile || decrypted.guestProfile.id === deviceId) {
-              if (!decrypted.guestProfile || decrypted.guestProfile.name !== state.profile.name || decrypted.guestProfile.avatar !== state.profile.avatar) {
-                decrypted.guestProfile = { id: deviceId, name: state.profile.name, avatar: state.profile.avatar };
-                metaChanged = true;
-              }
-            }
-            if (decrypted.creatorProfile) {
-              chat.confirmed = true;
-              if (decrypted.creatorProfile.name) chat.peerName = decrypted.creatorProfile.name;
-              if (decrypted.creatorProfile.avatar !== undefined) chat.peerAvatar = decrypted.creatorProfile.avatar;
-            }
-          }
+          const isOut = m.senderId === DEVICE_ID;
+          row.className = 'msg-row ' + (isOut ? 'out' : 'in');
 
-          // Слияние сообщений по ID
-          const remoteMsgs = Array.isArray(decrypted.messages) ? decrypted.messages : [];
-          const localMap = new Map(chat.messages.map(m => [m.id, m]));
-          let listChanged = false;
+          const bubble = document.createElement('div');
+          bubble.className = 'msg-bubble';
 
-          for (const rm of remoteMsgs) {
-            const existing = localMap.get(rm.id);
-            if (!existing) {
-              // Подгружаем фото из отдельного файла Gist, если оно ещё не удалено
-              if (rm.kind === 'photo' && !rm.photoStatus && rm.photoFile && gist.files[rm.photoFile]) {
-                try {
-                  rm.photoData = await decryptText(gist.files[rm.photoFile].content, chat.secret);
-                } catch (e) {}
-              }
-              localMap.set(rm.id, rm);
-              listChanged = true;
-            } else if (rm.photoStatus && existing.photoStatus !== rm.photoStatus) {
-              existing.photoStatus = rm.photoStatus;
-              existing.photoData = '';
-              listChanged = true;
-            }
-          }
+          if (m.photoStatus === 'downloaded_deleted') {
+            bubble.innerHTML = `<span style="font-style:italic; color:var(--text-muted);">Фото скачано и автоматически удалено</span>`;
+          } else if (m.photoStatus === 'deleted') {
+            bubble.innerHTML = `<span style="font-style:italic; color:var(--text-muted);">Фото удалено</span>`;
+          } else if (m.photoData) {
+            const box = document.createElement('div');
+            box.className = 'msg-photo-box';
+            const img = document.createElement('img');
+            img.className = 'msg-photo-img';
+            img.src = m.photoData;
+            img.alt = 'Фото';
+            img.addEventListener('click', () => openPhotoLightbox(chat.id, m.id, m.photoData));
 
-          if (listChanged) {
-            chat.messages = Array.from(localMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-          }
+            const actions = document.createElement('div');
+            actions.className = 'msg-photo-actions';
 
-          if (metaChanged) {
-            const encryptedPayload = await encryptText(JSON.stringify(decrypted), chat.secret);
-            await githubRequest(`https://api.github.com/gists/${chat.gistId}`, chat.token, {
-              method: 'PATCH',
-              body: JSON.stringify({ files: { 'vault.enc': { content: encryptedPayload } } })
-            });
-          }
+            const dlBtn = document.createElement('button');
+            dlBtn.className = 'photo-mini-btn';
+            dlBtn.textContent = 'Скачать';
+            dlBtn.addEventListener('click', () => downloadAndAutoDeletePhoto(chat.id, m.id, m.photoData));
 
-          saveState();
-          if (state.activeChatId === chat.id && (listChanged || metaChanged || forceFull)) {
-            renderAll();
+            const rmBtn = document.createElement('button');
+            rmBtn.className = 'photo-mini-btn del';
+            rmBtn.textContent = 'Удалить';
+            rmBtn.addEventListener('click', () => deletePhotoOnly(chat.id, m.id));
+
+            actions.appendChild(dlBtn);
+            actions.appendChild(rmBtn);
+            box.appendChild(img);
+            box.appendChild(actions);
+            bubble.appendChild(box);
           } else {
-            renderSidebar();
+            bubble.textContent = m.text || '';
           }
 
-          // Проверка входящего сигнала звонка
-          const callFile = gist.files && gist.files['call_signal.enc'];
-          if (callFile && callFile.content) {
-            await handleRemoteCallSignal(chat, callFile.content);
-          }
-        } catch (err) {
-          if (err.message && err.message.includes('токена')) {
-            showSystemNotice(chat, err.message);
-          }
-        }
-      }
+          const meta = document.createElement('div');
+          meta.className = 'msg-meta';
+          const timeStr = new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          meta.textContent = isOut ? `${timeStr} ✓` : timeStr;
+          bubble.appendChild(meta);
 
-      async function pushMessageToCloud(chat, newMsg, photoBase64 = '') {
-        const gist = await githubRequest(`https://api.github.com/gists/${chat.gistId}`, chat.token);
-        const vaultFile = gist.files && gist.files['vault.enc'];
-        let decrypted = { messages: [] };
-        if (vaultFile && vaultFile.content) {
-          decrypted = JSON.parse(await decryptText(vaultFile.content, chat.secret));
-        }
-
-        if (chat.role === 'creator') {
-          decrypted.creatorProfile = { id: deviceId, name: state.profile.name, avatar: state.profile.avatar };
-        } else {
-          decrypted.guestProfile = { id: deviceId, name: state.profile.name, avatar: state.profile.avatar };
-        }
-
-        const mergedMap = new Map((decrypted.messages || []).map(m => [m.id, m]));
-        const remoteMetaMsg = { ...newMsg };
-        delete remoteMetaMsg.photoData; // само фото храним в отдельном файле Gist
-        mergedMap.set(remoteMetaMsg.id, remoteMetaMsg);
-
-        decrypted.messages = Array.from(mergedMap.values()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-
-        const filesPatch = {
-          'vault.enc': { content: await encryptText(JSON.stringify(decrypted), chat.secret) }
-        };
-
-        if (photoBase64 && newMsg.photoFile) {
-          filesPatch[newMsg.photoFile] = { content: await encryptText(photoBase64, chat.secret) };
-        }
-
-        await githubRequest(`https://api.github.com/gists/${chat.gistId}`, chat.token, {
-          method: 'PATCH',
-          body: JSON.stringify({ files: filesPatch })
+          row.appendChild(bubble);
+          wrap.appendChild(row);
         });
+
+        wrap.scrollTop = wrap.scrollHeight;
       }
 
-      function showSystemNotice(chat, text) {
-        if (!chat.messages.some(m => m.text === text)) {
-          chat.messages.push({ id: 'sys_' + Date.now(), kind: 'system', text, ts: Date.now() });
-          saveState();
-          renderHeaderAndMessages();
-        }
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
 
-      /* === ОТПРАВКА ТЕКСТА И ФОТО === */
-      document.getElementById('messageForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const input = document.getElementById('messageInput');
+      /* Отправка текстового сообщения (Fetch-Merge-Push) */
+      let sendQueue = Promise.resolve();
+
+      async function sendTextMessage() {
+        const input = document.getElementById('msgInput');
         const text = input.value.trim();
-        if (!text || isSending) return;
-
-        if (checkSafetyViolation(text)) {
-          localStorage.clear();
-          localStorage.setItem(LOCK_KEY, '1');
-          document.getElementById('lockoutScreen').classList.add('active');
-          return;
-        }
+        if (!text) return;
+        if (!checkSafety(text)) return;
 
         const chat = getActiveChat();
         if (chat.deletedByPeer) return;
 
-        const msg = {
-          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          kind: 'text',
-          senderId: deviceId,
+        input.value = '';
+        const newMsg = {
+          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          senderId: DEVICE_ID,
           text,
           ts: Date.now()
         };
 
-        input.value = '';
-        chat.messages.push(msg);
+        chat.messages.push(newMsg);
         saveState();
-        renderHeaderAndMessages();
+        renderMessages(chat);
 
-        if (chat.type !== 'local') {
-          isSending = true;
-          try {
-            await pushMessageToCloud(chat, msg);
-          } catch (err) {
-            showSystemNotice(chat, err.message || 'Ошибка отправки сообщения');
-          } finally {
-            isSending = false;
-          }
+        if (chat.type === 'cloud') {
+          sendQueue = sendQueue.then(() => syncPushCloudChat(chat, newMsg)).catch(() => {});
         }
-      });
+      }
 
-      /* Сжатие фото без EXIF/GPS */
-      function compressImageWithoutExif(file, maxWidth = 960, quality = 0.74) {
+      /* Сжатие и отправка фото */
+      function compressImage(file, maxSide, quality) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => {
@@ -1810,9 +1605,14 @@
             img.onload = () => {
               let w = img.width;
               let h = img.height;
-              if (w > maxWidth) {
-                h = Math.round((h * maxWidth) / w);
-                w = maxWidth;
+              if (w > maxSide || h > maxSide) {
+                if (w > h) {
+                  h = Math.round((h * maxSide) / w);
+                  w = maxSide;
+                } else {
+                  w = Math.round((w * maxSide) / h);
+                  h = maxSide;
+                }
               }
               const canvas = document.createElement('canvas');
               canvas.width = w;
@@ -1829,219 +1629,178 @@
         });
       }
 
-      document.getElementById('btnAttachPhoto').addEventListener('click', () => {
-        document.getElementById('photoInput').click();
-      });
-
-      document.getElementById('photoInput').addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        e.target.value = '';
+      async function handlePhotoSelected(file) {
         if (!file) return;
-
         const chat = getActiveChat();
         if (chat.deletedByPeer) return;
 
-        try {
-          const compressed = await compressImageWithoutExif(file, 960, 0.74);
-          const photoFile = `photo_${Date.now()}.enc`;
-          const msg = {
-            id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            kind: 'photo',
-            senderId: deviceId,
-            photoData: compressed,
-            photoFile,
-            photoStatus: '',
-            ts: Date.now()
-          };
+        const compressed = await compressImage(file, 960, 0.72);
+        const msgId = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        const photoFileKey = `photo_${msgId}.enc`;
 
-          chat.messages.push(msg);
-          saveState();
-          renderHeaderAndMessages();
+        const newMsg = {
+          id: msgId,
+          senderId: DEVICE_ID,
+          photoData: compressed,
+          photoFileKey: chat.type === 'cloud' ? photoFileKey : '',
+          photoStatus: 'active',
+          ts: Date.now()
+        };
 
-          if (chat.type !== 'local') {
-            await pushMessageToCloud(chat, msg, compressed);
-          }
-        } catch (err) {
-          showSystemNotice(chat, 'Не удалось обработать изображение');
-        }
-      });
-
-      /* Предпросмотр, скачивание и удаление фото */
-      function openPhotoLightbox(chatId, msgId) {
-        const chat = state.chats.find(c => c.id === chatId);
-        const msg = chat && chat.messages.find(m => m.id === msgId);
-        if (!msg || !msg.photoData) return;
-        activeLightbox = { chatId, msgId };
-        document.getElementById('lightboxImg').src = msg.photoData;
-        openModal('photoPreviewModal');
-      }
-
-      async function updateRemotePhotoState(chat, msg, newStatus) {
-        msg.photoStatus = newStatus;
-        msg.photoData = '';
+        chat.messages.push(newMsg);
         saveState();
-        renderHeaderAndMessages();
-        if (activeLightbox && activeLightbox.msgId === msg.id) {
-          closeModal('photoPreviewModal');
-        }
+        renderMessages(chat);
 
-        if (chat.type !== 'local') {
-          try {
-            const gist = await githubRequest(`https://api.github.com/gists/${chat.gistId}`, chat.token);
-            const vaultFile = gist.files && gist.files['vault.enc'];
-            if (vaultFile && vaultFile.content) {
-              const decrypted = JSON.parse(await decryptText(vaultFile.content, chat.secret));
-              const target = (decrypted.messages || []).find(m => m.id === msg.id);
-              if (target) {
-                target.photoStatus = newStatus;
-              }
-              const filesPatch = {
-                'vault.enc': { content: await encryptText(JSON.stringify(decrypted), chat.secret) }
-              };
-              if (msg.photoFile && gist.files[msg.photoFile]) {
-                filesPatch[msg.photoFile] = null; // удаляем файл фото из Gist
-              }
-              await githubRequest(`https://api.github.com/gists/${chat.gistId}`, chat.token, {
-                method: 'PATCH',
-                body: JSON.stringify({ files: filesPatch })
-              });
-            }
-          } catch (e) {}
+        if (chat.type === 'cloud') {
+          sendQueue = sendQueue.then(async () => {
+            const encPhoto = await encryptPayload({ data: compressed }, chat.secretKey);
+            await gistPatch(chat.gistId, chat.token, {
+              [photoFileKey]: { content: encPhoto }
+            });
+            const metaMsg = Object.assign({}, newMsg, { photoData: '' });
+            await syncPushCloudChat(chat, metaMsg);
+          }).catch(() => {});
         }
       }
 
-      async function downloadAndAutoDeletePhoto(chatId, msgId) {
-        const chat = state.chats.find(c => c.id === chatId);
-        const msg = chat && chat.messages.find(m => m.id === msgId);
-        if (!msg || !msg.photoData) return;
+      /* Скачивание и удаление фото */
+      let currentLightbox = null;
 
-        const a = document.createElement('a');
-        a.href = msg.photoData;
-        a.download = `TokenChat_${Date.now()}.jpg`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+      function openPhotoLightbox(chatId, msgId, dataUrl) {
+        currentLightbox = { chatId, msgId, dataUrl };
+        document.getElementById('lightboxImg').src = dataUrl;
+        document.getElementById('photoModal').classList.add('open');
+      }
 
-        await updateRemotePhotoState(chat, msg, 'downloaded');
+      async function downloadAndAutoDeletePhoto(chatId, msgId, dataUrl) {
+        try {
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = `TokenChat_${Date.now()}.jpg`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        } catch (e) {}
+
+        await updatePhotoStatus(chatId, msgId, 'downloaded_deleted');
+        document.getElementById('photoModal').classList.remove('open');
       }
 
       async function deletePhotoOnly(chatId, msgId) {
-        const chat = state.chats.find(c => c.id === chatId);
-        const msg = chat && chat.messages.find(m => m.id === msgId);
-        if (!msg) return;
-        await updateRemotePhotoState(chat, msg, 'deleted');
+        await updatePhotoStatus(chatId, msgId, 'deleted');
+        document.getElementById('photoModal').classList.remove('open');
       }
 
-      document.getElementById('btnLightboxDownload').addEventListener('click', () => {
-        if (activeLightbox) downloadAndAutoDeletePhoto(activeLightbox.chatId, activeLightbox.msgId);
-      });
+      async function updatePhotoStatus(chatId, msgId, status) {
+        const chat = state.chats.find(c => c.id === chatId);
+        if (!chat) return;
+        const msg = chat.messages.find(m => m.id === msgId);
+        if (!msg) return;
 
-      document.getElementById('btnLightboxDelete').addEventListener('click', () => {
-        if (activeLightbox) deletePhotoOnly(activeLightbox.chatId, activeLightbox.msgId);
-      });
-
-      /* === СОЗДАНИЕ, ПРИГЛАШЕНИЕ И УДАЛЕНИЕ ЧАТОВ === */
-      let lastCreatedInvite = null;
-
-      async function joinByInvitePayload(payloadStr) {
-        const clean = payloadStr.replace(/^.*#invite=/, '').replace(/^TC-INVITE:/, '').trim();
-        const data = JSON.parse(decodeURIComponent(escape(atob(clean))));
-        if (!data.t || !data.g || !data.s) throw new Error('Некорректное приглашение');
-
-        const existing = state.chats.find(c => c.gistId === data.g);
-        if (existing) {
-          state.activeChatId = existing.id;
-          saveState();
-          renderAll();
-          return;
-        }
-
-        // Проверяем Gist: пускаем строго 2 участников (Создатель + 1 Гость)
-        const gist = await githubRequest(`https://api.github.com/gists/${data.g}`, data.t);
-        const vaultFile = gist.files && gist.files['vault.enc'];
-        if (!vaultFile || !vaultFile.content) throw new Error('Чат не найден или удалён');
-
-        const decrypted = JSON.parse(await decryptText(vaultFile.content, data.s));
-        if (decrypted.deletedBy) throw new Error('Этот чат уже удалён создателем');
-
-        if (decrypted.guestProfile && decrypted.guestProfile.id && decrypted.guestProfile.id !== deviceId) {
-          throw new Error('Доступ закрыт: этот приватный чат уже занят двумя участниками.');
-        }
-
-        decrypted.guestProfile = { id: deviceId, name: state.profile.name, avatar: state.profile.avatar };
-        await githubRequest(`https://api.github.com/gists/${data.g}`, data.t, {
-          method: 'PATCH',
-          body: JSON.stringify({
-            files: { 'vault.enc': { content: await encryptText(JSON.stringify(decrypted), data.s) } }
-          })
-        });
-
-        const newChat = {
-          id: 'cloud_' + data.g,
-          type: 'cloud',
-          role: 'guest',
-          token: data.t,
-          gistId: data.g,
-          secret: data.s,
-          peerName: (decrypted.creatorProfile && decrypted.creatorProfile.name) || 'Создатель',
-          peerAvatar: (decrypted.creatorProfile && decrypted.creatorProfile.avatar) || '',
-          confirmed: true,
-          deletedByPeer: false,
-          messages: decrypted.messages || []
-        };
-
-        state.chats.push(newChat);
-        state.activeChatId = newChat.id;
+        const fileKey = msg.photoFileKey;
+        msg.photoData = '';
+        msg.photoStatus = status;
         saveState();
         renderAll();
+
+        if (chat.type === 'cloud') {
+          sendQueue = sendQueue.then(async () => {
+            if (fileKey) {
+              await gistPatch(chat.gistId, chat.token, { [fileKey]: null }).catch(() => {});
+            }
+            await syncPushCloudChat(chat, Object.assign({}, msg, { photoData: '' }));
+          }).catch(() => {});
+        }
       }
 
-      document.getElementById('btnCreateCloudChat').addEventListener('click', async () => {
-        const rawInput = document.getElementById('tokenInput').value.trim();
-        if (!rawInput) return;
+      /* Слияние сообщений с облачным Gist (Fetch-Merge-Push) */
+      async function syncPushCloudChat(chat, extraMsg) {
+        const gist = await gistGet(chat.gistId, chat.token);
+        let remote = {
+          creatorId: chat.role === 'creator' ? DEVICE_ID : '',
+          guestId: chat.role === 'guest' ? DEVICE_ID : '',
+          creatorProfile: chat.role === 'creator' ? state.profile : { name: '', avatar: '' },
+          guestProfile: chat.role === 'guest' ? state.profile : { name: '', avatar: '' },
+          deleted: false,
+          messages: []
+        };
 
-        const btn = document.getElementById('btnCreateCloudChat');
+        if (gist.files && gist.files['vault.enc'] && gist.files['vault.enc'].content) {
+          try {
+            const dec = await decryptPayload(gist.files['vault.enc'].content, chat.secretKey);
+            remote = Object.assign(remote, dec);
+          } catch (e) {}
+        }
+
+        if (chat.role === 'creator') {
+          remote.creatorId = DEVICE_ID;
+          remote.creatorProfile = { name: state.profile.name, avatar: state.profile.avatar };
+        } else {
+          remote.guestId = DEVICE_ID;
+          remote.guestProfile = { name: state.profile.name, avatar: state.profile.avatar };
+        }
+
+        const msgMap = new Map();
+        (remote.messages || []).forEach(m => msgMap.set(m.id, m));
+        chat.messages.forEach(m => {
+          const clean = Object.assign({}, m);
+          if (clean.photoFileKey) clean.photoData = '';
+          const existing = msgMap.get(clean.id);
+          if (existing && (existing.photoStatus === 'downloaded_deleted' || existing.photoStatus === 'deleted')) {
+            clean.photoStatus = existing.photoStatus;
+            clean.photoData = '';
+          }
+          msgMap.set(clean.id, clean);
+        });
+        if (extraMsg) {
+          msgMap.set(extraMsg.id, extraMsg);
+        }
+
+        remote.messages = Array.from(msgMap.values()).sort((a, b) => a.ts - b.ts);
+        const enc = await encryptPayload(remote, chat.secretKey);
+        await gistPatch(chat.gistId, chat.token, {
+          'vault.enc': { content: enc }
+        });
+      }
+
+      /* Создание облачного чата (Создатель) */
+      async function createCloudChat() {
+        const token = document.getElementById('tokenInput').value.trim();
+        if (!token) return;
+
+        const btn = document.getElementById('createCloudChatBtn');
         btn.disabled = true;
-        btn.textContent = 'Подключение...';
+        btn.textContent = 'Создание...';
 
         try {
-          if (rawInput.startsWith('TC-INVITE:') || rawInput.includes('#invite=')) {
-            await joinByInvitePayload(rawInput);
-            closeModal('cloudModal');
-            return;
-          }
+          const randArr = crypto.getRandomValues(new Uint8Array(16));
+          const secretKey = Array.from(randArr).map(b => b.toString(16).padStart(2, '0')).join('');
 
-          const token = rawInput;
-          const secret = 'sec_' + crypto.randomUUID() + '_' + Math.random().toString(36).slice(2);
-          const initialPayload = {
-            createdAt: Date.now(),
-            creatorProfile: { id: deviceId, name: state.profile.name, avatar: state.profile.avatar },
-            guestProfile: null,
+          const initialVault = {
+            creatorId: DEVICE_ID,
+            guestId: '',
+            creatorProfile: { name: state.profile.name, avatar: state.profile.avatar },
+            guestProfile: { name: '', avatar: '' },
+            deleted: false,
             messages: []
           };
 
-          const createdGist = await githubRequest('https://api.github.com/gists', token, {
-            method: 'POST',
-            body: JSON.stringify({
-              description: 'TokenChat Private Channel',
-              public: false,
-              files: {
-                'vault.enc': { content: await encryptText(JSON.stringify(initialPayload), secret) }
-              }
-            })
+          const enc = await encryptPayload(initialVault, secretKey);
+          const created = await gistCreate(token, {
+            'vault.enc': { content: enc }
           });
 
           const newChat = {
-            id: 'cloud_' + createdGist.id,
+            id: 'cloud_' + created.id,
             type: 'cloud',
             role: 'creator',
-            token,
-            gistId: createdGist.id,
-            secret,
-            peerName: 'Ожидание собеседника',
+            peerName: 'Ожидание собеседника...',
             peerAvatar: '',
             confirmed: false,
             deletedByPeer: false,
+            gistId: created.id,
+            token,
+            secretKey,
             messages: []
           };
 
@@ -2050,51 +1809,96 @@
           saveState();
           renderAll();
 
-          const pack = btoa(unescape(encodeURIComponent(JSON.stringify({ t: token, g: createdGist.id, s: secret }))));
+          const invitePayload = btoa(JSON.stringify({ g: created.id, t: token, k: secretKey }));
+          const inviteKey = `TC-INVITE:${invitePayload}`;
           const baseUrl = window.location.href.split('#')[0];
-          lastCreatedInvite = {
-            link: `${baseUrl}#invite=${pack}`,
-            key: `TC-INVITE:${pack}`
-          };
-          document.getElementById('inviteResultBox').style.display = 'block';
+          const inviteLink = `${baseUrl}#invite=${encodeURIComponent(invitePayload)}`;
+
+          const resBox = document.getElementById('inviteResultBox');
+          resBox.style.display = 'block';
+          document.getElementById('copyInviteLinkBtn').onclick = () => copyWithAutoClear(inviteLink);
+          document.getElementById('copyInviteKeyBtn').onclick = () => copyWithAutoClear(inviteKey);
         } catch (err) {
-          alertBox(err.message || 'Ошибка подключения к облаку');
+          btn.textContent = 'Ошибка токена — проверьте право gist';
+          setTimeout(() => { btn.textContent = 'Создать приватный чат'; }, 2500);
         } finally {
           btn.disabled = false;
-          btn.textContent = 'Создать чат / Подключить';
+          if (btn.textContent === 'Создание...') btn.textContent = 'Создать приватный чат';
         }
-      });
+      }
 
-      function copyWithAutoClear(text, btnEl, originalText) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
+      /* Вход по приглашению (Гость — строго 2 участника) */
+      async function joinByInvitePayload(rawInput) {
+        let b64 = rawInput.trim();
+        if (b64.includes('#invite=')) {
+          b64 = decodeURIComponent(b64.split('#invite=')[1]);
+        } else if (b64.startsWith('TC-INVITE:')) {
+          b64 = b64.slice('TC-INVITE:'.length);
+        }
 
-        btnEl.textContent = 'Скопировано (очистка через 2 мин)';
-        setTimeout(() => { btnEl.textContent = originalText; }, 3000);
+        const data = JSON.parse(atob(b64));
+        if (!data.g || !data.t || !data.k) throw new Error('Invalid invite');
 
-        // Автоочистка буфера обмена через 2 минуты (120 000 мс)
+        const gist = await gistGet(data.g, data.t);
+        const dec = await decryptPayload(gist.files['vault.enc'].content, data.k);
+
+        if (dec.deleted) {
+          throw new Error('Чат уже удалён создателем');
+        }
+
+        /* Жёсткая проверка: строго 2 участника */
+        if (dec.guestId && dec.guestId !== DEVICE_ID && dec.creatorId !== DEVICE_ID) {
+          throw new Error('Доступ закрыт: этот приватный чат уже занят двумя участниками.');
+        }
+
+        const isCreator = dec.creatorId === DEVICE_ID;
+        if (!isCreator) {
+          dec.guestId = DEVICE_ID;
+          dec.guestProfile = { name: state.profile.name, avatar: state.profile.avatar };
+          const enc = await encryptPayload(dec, data.k);
+          await gistPatch(data.g, data.t, { 'vault.enc': { content: enc } });
+        }
+
+        let chat = state.chats.find(c => c.gistId === data.g);
+        if (!chat) {
+          chat = {
+            id: 'cloud_' + data.g,
+            type: 'cloud',
+            role: isCreator ? 'creator' : 'guest',
+            peerName: isCreator
+              ? (dec.guestProfile && dec.guestProfile.name ? dec.guestProfile.name : 'Собеседник')
+              : (dec.creatorProfile && dec.creatorProfile.name ? dec.creatorProfile.name : 'Создатель'),
+            peerAvatar: isCreator
+              ? (dec.guestProfile ? dec.guestProfile.avatar : '')
+              : (dec.creatorProfile ? dec.creatorProfile.avatar : ''),
+            confirmed: Boolean(dec.guestId),
+            deletedByPeer: false,
+            gistId: data.g,
+            token: data.t,
+            secretKey: data.k,
+            messages: dec.messages || []
+          };
+          state.chats.push(chat);
+        }
+
+        state.activeChatId = chat.id;
+        saveState();
+        renderAll();
+        document.getElementById('cloudModal').classList.remove('open');
+      }
+
+      function copyWithAutoClear(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
         setTimeout(() => {
-          const clearTa = document.createElement('textarea');
-          clearTa.value = ' ';
-          document.body.appendChild(clearTa);
-          clearTa.select();
-          document.execCommand('copy');
-          document.body.removeChild(clearTa);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText('').catch(() => {});
+          }
         }, 120000);
       }
 
-      document.getElementById('btnCopyInviteLink').addEventListener('click', (e) => {
-        if (lastCreatedInvite) copyWithAutoClear(lastCreatedInvite.link, e.target, 'Скопировать ссылку-приглашение');
-      });
-
-      document.getElementById('btnCopyInviteKey').addEventListener('click', (e) => {
-        if (lastCreatedInvite) copyWithAutoClear(lastCreatedInvite.key, e.target, 'Скопировать ключ (для иконки на экране)');
-      });
-
+      /* Удаление облачного чата с оповещением второго собеседника */
       async function deleteCloudChat(chatId) {
         const idx = state.chats.findIndex(c => c.id === chatId);
         if (idx === -1) return;
@@ -2102,551 +1906,741 @@
 
         state.chats.splice(idx, 1);
         if (state.activeChatId === chatId) {
-          state.activeChatId = state.chats[0] ? state.chats[0].id : 'local_main';
+          state.activeChatId = 'local_default';
         }
         saveState();
         renderAll();
 
-        // Уведомляем второго участника через облако
-        if (chat.type !== 'local' && chat.token && chat.gistId && !chat.deletedByPeer) {
+        if (chat.type === 'cloud' && !chat.deletedByPeer) {
           try {
-            const payload = { deletedBy: deviceId, messages: [] };
-            await githubRequest(`https://api.github.com/gists/${chat.gistId}`, chat.token, {
-              method: 'PATCH',
-              body: JSON.stringify({
-                files: { 'vault.enc': { content: await encryptText(JSON.stringify(payload), chat.secret) } }
-              })
+            const deletedVault = { deleted: true, messages: [] };
+            const enc = await encryptPayload(deletedVault, chat.secretKey);
+            await gistPatch(chat.gistId, chat.token, {
+              'vault.enc': { content: enc },
+              'call_signal.enc': null
             });
           } catch (e) {}
         }
       }
 
-      /* === ПОЛНОЦЕННЫЕ АУДИОВЫЗОВЫ WEBRTC + КЛАССИЧЕСКИЕ ГУДКИ 425 ГЦ === */
-      let audioCtx = null;
+      /* =====================================================================
+         ГОЛОСОВЫЕ АУДИОВЫЗОВЫ WEBRTC (ПОЛНОЦЕННЫЙ ДВУСТОРОННИЙ ЗВУК)
+         ===================================================================== */
+      let pc = null;
+      let localStream = null;
+      let ringtoneCtx = null;
+      let ringtoneTimer = null;
+      let callTimeoutTimer = null;
+      let callDurationTimer = null;
+      let callSeconds = 0;
+      let activeCallChatId = null;
+      let activeCallId = null;
+      let isMicMuted = false;
 
-      function startStandardRingbackTone() {
+      const RTC_CONFIG = {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' }
+        ]
+      };
+
+      /* Классические длинные телефонные гудки РФ (425 Гц: 1 сек звук, 4 сек пауза) */
+      function startDialTone() {
         stopTones();
-        const playBeep = () => {
-          try {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          ringtoneCtx = new AudioCtx();
+          const playBeep = () => {
+            if (!ringtoneCtx) return;
+            if (ringtoneCtx.state === 'suspended') ringtoneCtx.resume().catch(() => {});
+            const osc = ringtoneCtx.createOscillator();
+            const gain = ringtoneCtx.createGain();
             osc.type = 'sine';
-            osc.frequency.value = 425; // ГОСТ 425 Гц
-            gain.gain.value = 0.08;
+            osc.frequency.setValueAtTime(425, ringtoneCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, ringtoneCtx.currentTime);
             osc.connect(gain);
-            gain.connect(audioCtx.destination);
+            gain.connect(ringtoneCtx.destination);
             osc.start();
-            osc.stop(audioCtx.currentTime + 1.0); // 1 секунда гудок
-          } catch (e) {}
-        };
-        playBeep();
-        toneTimer = setInterval(playBeep, 5000); // 1 сек гудок + 4 сек пауза
+            osc.stop(ringtoneCtx.currentTime + 1.0);
+          };
+          playBeep();
+          ringtoneTimer = setInterval(playBeep, 5000);
+        } catch (e) {}
       }
 
-      function startIncomingMelody() {
+      /* Мелодия входящего вызова */
+      function startIncomingRingtone() {
         stopTones();
-        const ring = () => {
-          try {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
-            osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.25);
-            gain.gain.value = 0.1;
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.6);
-          } catch (e) {}
-          if (navigator.vibrate) navigator.vibrate([300, 200, 300]);
-        };
-        ring();
-        toneTimer = setInterval(ring, 2500);
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          ringtoneCtx = new AudioCtx();
+          const playRing = () => {
+            if (!ringtoneCtx) return;
+            if (ringtoneCtx.state === 'suspended') ringtoneCtx.resume().catch(() => {});
+            [523.25, 659.25].forEach((freq, idx) => {
+              const osc = ringtoneCtx.createOscillator();
+              const gain = ringtoneCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, ringtoneCtx.currentTime + idx * 0.22);
+              gain.gain.setValueAtTime(0.09, ringtoneCtx.currentTime + idx * 0.22);
+              osc.connect(gain);
+              gain.connect(ringtoneCtx.destination);
+              osc.start(ringtoneCtx.currentTime + idx * 0.22);
+              osc.stop(ringtoneCtx.currentTime + idx * 0.22 + 0.18);
+            });
+          };
+          playRing();
+          ringtoneTimer = setInterval(playRing, 2400);
+        } catch (e) {}
       }
 
       function stopTones() {
-        if (toneTimer) {
-          clearInterval(toneTimer);
-          toneTimer = null;
+        if (ringtoneTimer) {
+          clearInterval(ringtoneTimer);
+          ringtoneTimer = null;
+        }
+        if (ringtoneCtx) {
+          ringtoneCtx.close().catch(() => {});
+          ringtoneCtx = null;
         }
       }
 
-      function startCallDurationClock() {
-        stopCallDurationClock();
-        callSeconds = 0;
-        const timerEl = document.getElementById('callTimerText');
-        timerEl.style.display = 'block';
-        timerEl.textContent = '00:00';
-        callDurationTimer = setInterval(() => {
-          callSeconds++;
-          const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
-          const s = String(callSeconds % 60).padStart(2, '0');
-          timerEl.textContent = `${m}:${s}`;
-        }, 1000);
+      function openCallModal(peerName, peerAvatar, statusText, buttonsHtml) {
+        const av = document.getElementById('callAvatar');
+        av.innerHTML = peerAvatar
+          ? `<img src="${peerAvatar}" alt="" />`
+          : (peerName || 'Т').charAt(0).toUpperCase();
+        document.getElementById('callPeerName').textContent = peerName || 'Аудиовызов';
+        document.getElementById('callStateText').textContent = statusText;
+        document.getElementById('callControls').innerHTML = buttonsHtml;
+        document.getElementById('callModal').classList.add('open');
       }
 
-      function stopCallDurationClock() {
-        if (callDurationTimer) {
-          clearInterval(callDurationTimer);
-          callDurationTimer = null;
+      function setupPeerConnection(chat, callId, isCaller) {
+        const connection = new RTCPeerConnection(RTC_CONFIG);
+
+        if (localStream) {
+          localStream.getTracks().forEach(track => connection.addTrack(track, localStream));
         }
-        document.getElementById('callTimerText').style.display = 'none';
-      }
 
-      async function writeCallSignal(chat, signalObj) {
-        const enc = await encryptText(JSON.stringify(signalObj), chat.secret);
-        await githubRequest(`https://api.github.com/gists/${chat.gistId}`, chat.token, {
-          method: 'PATCH',
-          body: JSON.stringify({ files: { 'call_signal.enc': { content: enc } } })
-        });
-      }
-
-      function createPeerConnection(chat, callId, isCaller) {
-        const conn = new RTCPeerConnection({
-          iceServers: [
-            { urls: 'stun:stun.l.google.com:19302' },
-            { urls: 'stun:stun1.l.google.com:19302' }
-          ]
-        });
-
-        const gatheredCandidates = [];
-        conn.onicecandidate = async (event) => {
-          if (event.candidate) {
-            gatheredCandidates.push(event.candidate.toJSON());
-            try {
-              const gist = await githubRequest(`https://api.github.com/gists/${chat.gistId}`, chat.token);
-              const f = gist.files && gist.files['call_signal.enc'];
-              if (f && f.content) {
-                const sig = JSON.parse(await decryptText(f.content, chat.secret));
-                if (sig.callId === callId && sig.state !== 'ended') {
-                  if (isCaller) sig.callerCandidates = gatheredCandidates;
-                  else sig.calleeCandidates = gatheredCandidates;
-                  await writeCallSignal(chat, sig);
-                }
-              }
-            } catch (e) {}
-          }
-        };
-
-        conn.ontrack = (event) => {
+        connection.ontrack = (event) => {
           const remoteAudio = document.getElementById('remoteAudio');
           if (event.streams && event.streams[0]) {
             remoteAudio.srcObject = event.streams[0];
-            remoteAudio.play().catch(() => {});
+          } else {
+            const ms = new MediaStream([event.track]);
+            remoteAudio.srcObject = ms;
+          }
+          remoteAudio.muted = false;
+          remoteAudio.volume = 1.0;
+          remoteAudio.play().catch(() => {});
+        };
+
+        const gatheredCandidates = [];
+        connection.onicecandidate = (event) => {
+          if (event.candidate) {
+            gatheredCandidates.push(event.candidate.toJSON());
           }
         };
 
-        return conn;
+        /* Периодическая выгрузка накопленных ICE-кандидатов в call_signal.enc */
+        const icePushInterval = setInterval(async () => {
+          if (!pc || activeCallId !== callId) {
+            clearInterval(icePushInterval);
+            return;
+          }
+          if (gatheredCandidates.length === 0) return;
+          const batch = gatheredCandidates.splice(0, gatheredCandidates.length);
+          try {
+            const gist = await gistGet(chat.gistId, chat.token);
+            if (!gist.files || !gist.files['call_signal.enc']) return;
+            const sig = await decryptPayload(gist.files['call_signal.enc'].content, chat.secretKey);
+            if (sig.callId !== callId || sig.status === 'ended') return;
+            if (isCaller) {
+              sig.callerCandidates = (sig.callerCandidates || []).concat(batch);
+            } else {
+              sig.calleeCandidates = (sig.calleeCandidates || []).concat(batch);
+            }
+            const enc = await encryptPayload(sig, chat.secretKey);
+            await gistPatch(chat.gistId, chat.token, { 'call_signal.enc': { content: enc } });
+          } catch (e) {}
+        }, 1000);
+
+        return connection;
       }
 
-      document.getElementById('btnAudioCall').addEventListener('click', async () => {
+      /* Исходящий вызов */
+      async function initiateAudioCall() {
         const chat = getActiveChat();
-        document.getElementById('callPeerAvatar').innerHTML = renderAvatarHtml(chat.peerName, chat.peerAvatar);
-        document.getElementById('callPeerName').textContent = chat.peerName || 'Собеседник';
-
-        if (chat.type === 'local' || chat.deletedByPeer) {
-          document.getElementById('callStateText').textContent = 'Для звонка подключите облако';
-          document.getElementById('callControls').innerHTML = `<button class="call-circle-btn call-mute" data-close="callModal">Закрыть</button>`;
-          openModal('callModal');
+        if (chat.type === 'local' || !chat.confirmed || chat.deletedByPeer) {
+          openCallModal('Аудиовызов', '', 'Для звонка подключите облако', `
+            <button class="call-btn-neutral" onclick="document.getElementById('callModal').classList.remove('open')">Понятно</button>
+          `);
           return;
         }
 
         try {
-          localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          localStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+            video: false
+          });
         } catch (err) {
-          document.getElementById('callStateText').textContent = 'Нет доступа к микрофону в браузере';
-          document.getElementById('callControls').innerHTML = `<button class="call-circle-btn call-mute" data-close="callModal">Закрыть</button>`;
-          openModal('callModal');
+          openCallModal(chat.peerName, chat.peerAvatar, 'Нет доступа к микрофону в браузере', `
+            <button class="call-btn-neutral" onclick="document.getElementById('callModal').classList.remove('open')">Закрыть</button>
+          `);
           return;
         }
 
         const callId = 'call_' + Date.now();
-        activeCallChatId = chat.id;
         activeCallId = callId;
-        processedRemoteCandidates.clear();
+        activeCallChatId = chat.id;
+        isMicMuted = false;
 
-        pc = createPeerConnection(chat, callId, true);
-        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+        openCallModal(chat.peerName, chat.peerAvatar, 'Идёт вызов...', `
+          <button id="muteCallBtn" class="call-btn-neutral">Микрофон вкл</button>
+          <button id="hangupCallBtn" class="call-btn-muted-decline">Завершить</button>
+        `);
+        bindActiveCallButtons();
+        startDialTone();
 
+        pc = setupPeerConnection(chat, callId, true);
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
 
-        await writeCallSignal(chat, {
+        const signalObj = {
           callId,
-          callerId: deviceId,
-          callerName: state.profile.name,
-          state: 'ringing',
+          status: 'ringing',
+          callerId: DEVICE_ID,
+          callerName: state.profile.name || 'Собеседник',
           offer: { type: offer.type, sdp: offer.sdp },
           answer: null,
           callerCandidates: [],
           calleeCandidates: [],
           ts: Date.now()
-        });
+        };
 
-        document.getElementById('callStateText').textContent = 'Идёт вызов...';
-        renderActiveCallControls(true);
-        openModal('callModal');
-        startStandardRingbackTone();
+        const enc = await encryptPayload(signalObj, chat.secretKey);
+        await gistPatch(chat.gistId, chat.token, { 'call_signal.enc': { content: enc } });
 
-        // Автозавершение через 45 секунд без ответа
-        callTimeout = setTimeout(() => {
-          endActiveCall('Собеседник не отвечает');
+        /* Автозавершение через 45 секунд при отсутствии ответа */
+        callTimeoutTimer = setTimeout(() => {
+          if (activeCallId === callId && !callDurationTimer) {
+            document.getElementById('callStateText').textContent = 'Собеседник не отвечает';
+            setTimeout(() => endAudioCall(true), 1500);
+          }
         }, 45000);
-      });
-
-      function renderActiveCallControls(isRingingOut) {
-        const controls = document.getElementById('callControls');
-        controls.innerHTML = `
-          <button type="button" id="btnToggleMute" class="call-circle-btn call-mute">${isMuted ? 'Вкл. микрофон' : 'Выкл. микрофон'}</button>
-          <button type="button" id="btnHangupCall" class="call-circle-btn call-hangup">Завершить</button>
-        `;
-        document.getElementById('btnToggleMute').addEventListener('click', () => {
-          isMuted = !isMuted;
-          if (localStream) localStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
-          renderActiveCallControls(isRingingOut);
-        });
-        document.getElementById('btnHangupCall').addEventListener('click', () => endActiveCall('Аудиовызов завершён'));
       }
 
-      async function handleRemoteCallSignal(chat, encryptedContent) {
-        let sig;
-        try {
-          sig = JSON.parse(await decryptText(encryptedContent, chat.secret));
-        } catch (e) {
-          return;
-        }
-
-        // Игнорируем старые сигналы старше 60 секунд
-        if (Date.now() - (sig.ts || 0) > 60000 && !activeCallId) return;
-
-        // 1. Входящий вызов для нас
-        if (sig.state === 'ringing' && sig.callerId !== deviceId && !activeCallId) {
-          activeCallChatId = chat.id;
-          activeCallId = sig.callId;
-          processedRemoteCandidates.clear();
-
-          document.getElementById('callPeerAvatar').innerHTML = renderAvatarHtml(chat.peerName, chat.peerAvatar);
-          document.getElementById('callPeerName').textContent = chat.peerName || sig.callerName || 'Входящий вызов';
-          document.getElementById('callStateText').textContent = 'Входящий аудиовызов...';
-          document.getElementById('callControls').innerHTML = `
-            <button type="button" id="btnAcceptCall" class="call-circle-btn call-accept">Ответить</button>
-            <button type="button" id="btnRejectCall" class="call-circle-btn call-hangup">Отклонить</button>
-          `;
-          openModal('callModal');
-          startIncomingMelody();
-
-          document.getElementById('btnAcceptCall').addEventListener('click', () => acceptIncomingCall(chat, sig));
-          document.getElementById('btnRejectCall').addEventListener('click', () => endActiveCall('Вызов отклонён'));
-          return;
-        }
-
-        // 2. Собеседник ответил на наш исходящий вызов
-        if (sig.state === 'answered' && sig.callId === activeCallId && sig.callerId === deviceId && pc) {
-          stopTones();
-          if (callTimeout) { clearTimeout(callTimeout); callTimeout = null; }
-
-          if (!pc.currentRemoteDescription && sig.answer) {
-            await pc.setRemoteDescription(new RTCSessionDescription(sig.answer));
-            document.getElementById('callStateText').textContent = 'Разговор идёт';
-            startCallDurationClock();
-            renderActiveCallControls(false);
-          }
-
-          for (const cand of (sig.calleeCandidates || [])) {
-            const key = JSON.stringify(cand);
-            if (!processedRemoteCandidates.has(key)) {
-              processedRemoteCandidates.add(key);
-              await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
-            }
-          }
-          return;
-        }
-
-        // 3. Обмен кандидатами для принимающего
-        if (sig.state === 'answered' && sig.callId === activeCallId && sig.callerId !== deviceId && pc) {
-          for (const cand of (sig.callerCandidates || [])) {
-            const key = JSON.stringify(cand);
-            if (!processedRemoteCandidates.has(key)) {
-              processedRemoteCandidates.add(key);
-              await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
-            }
-          }
-          return;
-        }
-
-        // 4. Собеседник завершил или отклонил вызов
-        if (sig.state === 'ended' && sig.callId === activeCallId) {
-          cleanupCallResources('Вызов завершён собеседником');
-        }
-      }
-
+      /* Принятие входящего вызова */
       async function acceptIncomingCall(chat, sig) {
         stopTones();
+        if (navigator.vibrate) navigator.vibrate(0);
+
         try {
-          localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          localStream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+            video: false
+          });
         } catch (err) {
-          endActiveCall('Нет доступа к микрофону');
+          endAudioCall(true);
           return;
         }
 
-        pc = createPeerConnection(chat, sig.callId, false);
-        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+        activeCallId = sig.callId;
+        activeCallChatId = chat.id;
+        isMicMuted = false;
 
+        /* Разблокируем аудио-элемент по клику пользователя */
+        const remoteAudio = document.getElementById('remoteAudio');
+        remoteAudio.play().catch(() => {});
+
+        pc = setupPeerConnection(chat, sig.callId, false);
         await pc.setRemoteDescription(new RTCSessionDescription(sig.offer));
-        for (const cand of (sig.callerCandidates || [])) {
-          const key = JSON.stringify(cand);
-          processedRemoteCandidates.add(key);
-          await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+
+        if (Array.isArray(sig.callerCandidates)) {
+          for (const cand of sig.callerCandidates) {
+            await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+          }
         }
 
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
 
-        sig.state = 'answered';
+        sig.status = 'connected';
         sig.answer = { type: answer.type, sdp: answer.sdp };
-        await writeCallSignal(chat, sig);
+        const enc = await encryptPayload(sig, chat.secretKey);
+        await gistPatch(chat.gistId, chat.token, { 'call_signal.enc': { content: enc } });
 
-        document.getElementById('callStateText').textContent = 'Разговор идёт';
-        startCallDurationClock();
-        renderActiveCallControls(false);
+        startCallTimerUI(chat);
       }
 
-      async function endActiveCall(reasonText) {
-        const chat = state.chats.find(c => c.id === activeCallChatId);
-        const callId = activeCallId;
-        cleanupCallResources(reasonText);
+      function startCallTimerUI(chat) {
+        stopTones();
+        if (callTimeoutTimer) {
+          clearTimeout(callTimeoutTimer);
+          callTimeoutTimer = null;
+        }
+        if (callDurationTimer) return;
 
-        if (chat && chat.type !== 'local' && callId) {
+        callSeconds = 0;
+        openCallModal(chat.peerName, chat.peerAvatar, '00:00', `
+          <button id="muteCallBtn" class="call-btn-neutral">Микрофон вкл</button>
+          <button id="hangupCallBtn" class="call-btn-muted-decline">Завершить</button>
+        `);
+        bindActiveCallButtons();
+
+        callDurationTimer = setInterval(() => {
+          callSeconds++;
+          const mm = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+          const ss = String(callSeconds % 60).padStart(2, '0');
+          const st = document.getElementById('callStateText');
+          if (st) st.textContent = `${mm}:${ss}`;
+        }, 1000);
+      }
+
+      function bindActiveCallButtons() {
+        const muteBtn = document.getElementById('muteCallBtn');
+        const hangBtn = document.getElementById('hangupCallBtn');
+        if (muteBtn) {
+          muteBtn.onclick = () => {
+            isMicMuted = !isMicMuted;
+            if (localStream) {
+              localStream.getAudioTracks().forEach(t => { t.enabled = !isMicMuted; });
+            }
+            muteBtn.textContent = isMicMuted ? 'Микрофон выкл' : 'Микрофон вкл';
+          };
+        }
+        if (hangBtn) {
+          hangBtn.onclick = () => endAudioCall(true);
+        }
+      }
+
+      async function endAudioCall(notifyRemote) {
+        stopTones();
+        if (navigator.vibrate) navigator.vibrate(0);
+        if (callTimeoutTimer) { clearTimeout(callTimeoutTimer); callTimeoutTimer = null; }
+        if (callDurationTimer) { clearInterval(callDurationTimer); callDurationTimer = null; }
+
+        if (pc) {
+          pc.close();
+          pc = null;
+        }
+        if (localStream) {
+          localStream.getTracks().forEach(t => t.stop());
+          localStream = null;
+        }
+
+        const remoteAudio = document.getElementById('remoteAudio');
+        remoteAudio.srcObject = null;
+
+        document.getElementById('callModal').classList.remove('open');
+
+        const chat = state.chats.find(c => c.id === activeCallChatId);
+        const closedCallId = activeCallId;
+        activeCallId = null;
+        activeCallChatId = null;
+
+        if (notifyRemote && chat && chat.type === 'cloud' && closedCallId) {
           try {
-            await writeCallSignal(chat, { callId, state: 'ended', ts: Date.now() });
+            const enc = await encryptPayload({ callId: closedCallId, status: 'ended' }, chat.secretKey);
+            await gistPatch(chat.gistId, chat.token, { 'call_signal.enc': { content: enc } });
           } catch (e) {}
         }
       }
 
-      function cleanupCallResources(reasonText) {
-        stopTones();
-        stopCallDurationClock();
-        if (callTimeout) { clearTimeout(callTimeout); callTimeout = null; }
-        if (pc) { try { pc.close(); } catch (e) {} pc = null; }
-        if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
-        isMuted = false;
-        activeCallId = null;
-        activeCallChatId = null;
-        document.getElementById('callStateText').textContent = reasonText || 'Звонок завершён';
-        setTimeout(() => closeModal('callModal'), 1100);
+      /* =====================================================================
+         ФОНОВЫЙ ОПРОС ОБЛАЧНЫХ ЧАТОВ И СИГНАЛОВ ЗВОНКОВ (КАЖДЫЕ 1.8 СЕК)
+         ===================================================================== */
+      const appliedRemoteCandidates = new Set();
+      let isPolling = false;
+
+      async function pollCloudChats() {
+        if (isPolling || !navigator.onLine) return;
+        const cloudChats = state.chats.filter(c => c.type === 'cloud' && !c.deletedByPeer);
+        if (cloudChats.length === 0) return;
+
+        isPolling = true;
+        try {
+          for (const chat of cloudChats) {
+            const gist = await gistGet(chat.gistId, chat.token);
+            if (!gist.files) continue;
+
+            /* 1. Проверка основного файла переписки и профилей */
+            if (gist.files['vault.enc'] && gist.files['vault.enc'].content) {
+              const remote = await decryptPayload(gist.files['vault.enc'].content, chat.secretKey);
+
+              if (remote.deleted) {
+                chat.deletedByPeer = true;
+                chat.confirmed = false;
+                chat.messages.push({
+                  id: 'sys_del_' + Date.now(),
+                  system: true,
+                  text: 'Собеседник удалил этот чат',
+                  ts: Date.now()
+                });
+                saveState();
+                renderAll();
+                continue;
+              }
+
+              /* Обновление профилей Создателя и Гостя */
+              let needProfilePush = false;
+              if (chat.role === 'creator') {
+                if (remote.guestId && !chat.confirmed) {
+                  chat.confirmed = true;
+                }
+                if (remote.guestProfile && remote.guestProfile.name) {
+                  chat.peerName = remote.guestProfile.name;
+                  chat.peerAvatar = remote.guestProfile.avatar || '';
+                }
+                if (!remote.creatorProfile || remote.creatorProfile.name !== state.profile.name || remote.creatorProfile.avatar !== state.profile.avatar) {
+                  needProfilePush = true;
+                }
+              } else {
+                chat.confirmed = true;
+                if (remote.creatorProfile && remote.creatorProfile.name) {
+                  chat.peerName = remote.creatorProfile.name;
+                  chat.peerAvatar = remote.creatorProfile.avatar || '';
+                }
+                if (!remote.guestProfile || remote.guestProfile.name !== state.profile.name || remote.guestProfile.avatar !== state.profile.avatar) {
+                  needProfilePush = true;
+                }
+              }
+
+              /* Слияние сообщений и подгрузка новых фото */
+              const localMap = new Map(chat.messages.map(m => [m.id, m]));
+              let changed = false;
+
+              for (const rm of (remote.messages || [])) {
+                const lm = localMap.get(rm.id);
+                if (!lm) {
+                  if (rm.photoFileKey && rm.photoStatus === 'active' && gist.files[rm.photoFileKey]) {
+                    try {
+                      const pDec = await decryptPayload(gist.files[rm.photoFileKey].content, chat.secretKey);
+                      rm.photoData = pDec.data || '';
+                    } catch (e) {}
+                  }
+                  localMap.set(rm.id, rm);
+                  changed = true;
+                } else {
+                  if ((rm.photoStatus === 'downloaded_deleted' || rm.photoStatus === 'deleted') && lm.photoStatus !== rm.photoStatus) {
+                    lm.photoStatus = rm.photoStatus;
+                    lm.photoData = '';
+                    changed = true;
+                  }
+                }
+              }
+
+              if (changed) {
+                chat.messages = Array.from(localMap.values()).sort((a, b) => a.ts - b.ts);
+              }
+              saveState();
+              if (chat.id === state.activeChatId) {
+                renderAll();
+              } else if (changed) {
+                renderAll();
+              }
+
+              if (needProfilePush) {
+                await syncPushCloudChat(chat, null).catch(() => {});
+              }
+            }
+
+            /* 2. Проверка сигналов аудиовызова (call_signal.enc) */
+            if (gist.files['call_signal.enc'] && gist.files['call_signal.enc'].content) {
+              const sig = await decryptPayload(gist.files['call_signal.enc'].content, chat.secretKey);
+
+              /* Входящий звонок для принимающего */
+              if (sig.status === 'ringing' && sig.callerId !== DEVICE_ID && !activeCallId && (Date.now() - sig.ts < 45000)) {
+                activeCallId = sig.callId;
+                activeCallChatId = chat.id;
+                startIncomingRingtone();
+                if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
+
+                openCallModal(chat.peerName || sig.callerName, chat.peerAvatar, 'Входящий аудиовызов...', `
+                  <button id="acceptIncomingBtn" class="call-btn-muted-accept">Ответить</button>
+                  <button id="declineIncomingBtn" class="call-btn-muted-decline">Отклонить</button>
+                `);
+
+                document.getElementById('acceptIncomingBtn').onclick = () => acceptIncomingCall(chat, sig);
+                document.getElementById('declineIncomingBtn').onclick = () => endAudioCall(true);
+              }
+
+              /* Ответ собеседника для звонящего (отключаем гудки и запускаем разговор) */
+              if (activeCallId === sig.callId && sig.status === 'connected' && sig.callerId === DEVICE_ID && pc) {
+                if (!pc.currentRemoteDescription && sig.answer) {
+                  await pc.setRemoteDescription(new RTCSessionDescription(sig.answer));
+                  startCallTimerUI(chat);
+                }
+                if (Array.isArray(sig.calleeCandidates)) {
+                  for (const cand of sig.calleeCandidates) {
+                    const key = JSON.stringify(cand);
+                    if (!appliedRemoteCandidates.has(key)) {
+                      appliedRemoteCandidates.add(key);
+                      await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+                    }
+                  }
+                }
+              }
+
+              /* Добавление ICE-кандидатов звонящего на стороне отвечающего */
+              if (activeCallId === sig.callId && sig.status === 'connected' && sig.callerId !== DEVICE_ID && pc) {
+                if (Array.isArray(sig.callerCandidates)) {
+                  for (const cand of sig.callerCandidates) {
+                    const key = JSON.stringify(cand);
+                    if (!appliedRemoteCandidates.has(key)) {
+                      appliedRemoteCandidates.add(key);
+                      await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+                    }
+                  }
+                }
+              }
+
+              /* Завершение звонка второй стороной */
+              if (activeCallId === sig.callId && sig.status === 'ended') {
+                await endAudioCall(false);
+              }
+            }
+          }
+        } catch (e) {
+        } finally {
+          isPolling = false;
+        }
       }
 
-      /* === ПРОФИЛЬ, ПОДПИСКА, КОПИИ И НАВИГАЦИЯ === */
-      function openModal(id) {
-        document.getElementById(id).classList.add('open');
-      }
-
-      function closeModal(id) {
-        document.getElementById(id).classList.remove('open');
-      }
-
-      document.querySelectorAll('[data-close]').forEach(btn => {
-        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
-      });
-
-      document.querySelectorAll('.modal-overlay').forEach(ov => {
-        ov.addEventListener('click', (e) => {
-          if (e.target === ov && ov.id !== 'callModal') closeModal(ov.id);
-        });
-      });
-
-      function alertBox(msg) {
-        const chat = getActiveChat();
-        showSystemNotice(chat, msg);
-      }
-
-      /* Мобильное меню */
-      const sidebar = document.getElementById('sidebar');
-      const backdrop = document.getElementById('sidebarBackdrop');
-
-      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
-        sidebar.classList.add('open');
-        backdrop.classList.add('open');
-      });
-
-      function closeMobileSidebar() {
-        sidebar.classList.remove('open');
-        backdrop.classList.remove('open');
-      }
-
-      backdrop.addEventListener('click', closeMobileSidebar);
-
-      /* Инструменты в левом меню */
-      document.getElementById('btnOpenCloud').addEventListener('click', () => {
-        closeMobileSidebar();
-        document.getElementById('tokenInput').value = '';
-        document.getElementById('inviteResultBox').style.display = 'none';
-        openModal('cloudModal');
-      });
-
-      document.getElementById('btnClearChat').addEventListener('click', () => {
-        closeMobileSidebar();
-        const chat = getActiveChat();
-        chat.messages = [];
-        saveState();
-        renderHeaderAndMessages();
-      });
-
-      document.getElementById('btnToggleTheme').addEventListener('click', () => {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        saveState();
-        renderSidebar();
-      });
-
-      document.getElementById('btnOpenSettings').addEventListener('click', () => {
-        closeMobileSidebar();
-        updateSubscriptionUI();
-        openModal('settingsModal');
-      });
-
-      /* Мой профиль */
-      document.getElementById('myProfileBar').addEventListener('click', () => {
-        closeMobileSidebar();
-        pendingAvatarData = state.profile.avatar || '';
-        document.getElementById('profileNameInput').value = state.profile.name || 'Я';
-        document.getElementById('profileAvatarPreview').innerHTML = renderAvatarHtml(state.profile.name, pendingAvatarData);
-        openModal('profileModal');
-      });
-
-      document.getElementById('btnChooseAvatar').addEventListener('click', () => {
-        document.getElementById('avatarFileInput').click();
-      });
-
-      document.getElementById('avatarFileInput').addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        e.target.value = '';
-        if (!file) return;
-        pendingAvatarData = await compressImageWithoutExif(file, 160, 0.8);
-        const nameVal = document.getElementById('profileNameInput').value || 'Я';
-        document.getElementById('profileAvatarPreview').innerHTML = renderAvatarHtml(nameVal, pendingAvatarData);
-      });
-
-      document.getElementById('btnSaveProfile').addEventListener('click', () => {
-        const newName = document.getElementById('profileNameInput').value.trim() || 'Я';
-        state.profile.name = newName;
-        state.profile.avatar = pendingAvatarData;
-        saveState();
-        renderSidebar();
-        closeModal('profileModal');
-        state.chats.filter(c => c.type !== 'local').forEach(c => syncCloudChat(c, true));
-      });
-
-      /* Подписка 99 ₽/мес (Robokassa) */
+      /* Подписка и рекламный блок */
       function updateSubscriptionUI() {
         const now = Date.now();
-        const trialEnd = state.installedAt + 30 * 86400000;
-        const activeUntil = Math.max(trialEnd, state.subUntil || 0);
-        const daysLeft = Math.max(0, Math.ceil((activeUntil - now) / 86400000));
+        const trialEnd = state.firstLaunchTs + 30 * 24 * 60 * 60 * 1000;
+        const activeUntil = Math.max(trialEnd, state.subUntilTs || 0);
+        const daysLeft = Math.max(0, Math.ceil((activeUntil - now) / (24 * 60 * 60 * 1000)));
 
-        const statusEl = document.getElementById('subStatusText');
-        const adBanner = document.getElementById('adBanner');
+        const adStrip = document.getElementById('adStrip');
+        const subBox = document.getElementById('subStatusBox');
 
         if (daysLeft > 0) {
-          statusEl.textContent = `Активно без рекламы (осталось ${daysLeft} дн.)`;
-          adBanner.classList.remove('visible');
+          adStrip.style.display = 'none';
+          subBox.innerHTML = `Статус: <strong>Без рекламы</strong> (осталось дней: <strong>${daysLeft}</strong>)`;
         } else {
-          statusEl.textContent = 'Бесплатный период завершён';
-          adBanner.classList.add('visible');
+          adStrip.style.display = 'flex';
+          subBox.innerHTML = `Пробный период завершён. Отключите рекламный блок за <strong>99 ₽/мес</strong>.`;
         }
       }
 
-      document.getElementById('adDisableLink').addEventListener('click', () => openModal('settingsModal'));
-
-      document.getElementById('btnPaySub').addEventListener('click', () => {
-        alertBox('Оплата 99 ₽/мес через Robokassa (СБП / карты) будет доступна после привязки вашего магазина на сайте.');
-      });
-
-      document.getElementById('btnActivateCode').addEventListener('click', () => {
-        const code = document.getElementById('promoCodeInput').value.trim().toUpperCase();
-        if (code.startsWith('TC99-') && code.length >= 8) {
-          state.subUntil = Math.max(Date.now(), state.subUntil || 0) + 30 * 86400000;
-          saveState();
-          updateSubscriptionUI();
-          document.getElementById('promoCodeInput').value = '';
-        }
-      });
-
-      /* Резервное копирование */
-      document.getElementById('btnExportBackup').addEventListener('click', () => {
-        const fileName = `TokenChat_Backup_${new Date().toISOString().slice(0, 10)}.tcbackup`;
-        const blob = new Blob([localStorage.getItem(STORAGE_KEY) || ''], { type: 'application/octet-stream' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        closeModal('settingsModal');
-        alertBox(`Резервная копия сохранена в папку «Загрузки» (${fileName})`);
-      });
-
-      document.getElementById('btnImportBackup').addEventListener('click', () => {
-        document.getElementById('backupFileInput').click();
-      });
-
-      document.getElementById('backupFileInput').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        e.target.value = '';
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(decodeURIComponent(escape(atob(reader.result.trim()))));
-            if (parsed && Array.isArray(parsed.chats)) {
-              state = Object.assign(state, parsed);
-              saveState();
-              renderAll();
-              closeModal('settingsModal');
-            }
-          } catch (err) {}
-        };
-        reader.readAsText(file);
-      });
-
-      /* Проверка подлинности сборки с GitHub */
-      async function verifyOriginalBuild() {
+      /* Проверка целостности сборки с эталоном на GitHub */
+      async function verifyBuildIntegrity() {
         try {
-          const res = await fetch(`${OFFICIAL_REPO_RAW}?_t=${Date.now()}`, { cache: 'no-store' });
+          if (window.location.protocol === 'file:' || window.location.hostname.includes('googleusercontent')) return;
+          const res = await fetch(`${OFFICIAL_REPO_RAW}?t=${Date.now()}`, { cache: 'no-store' });
           if (!res.ok) return;
-          const remoteHtml = await res.text();
-          const localMarkers = ['TokenChat — Приватный веб-мессенджер', 'STORAGE_KEY'];
-          const isValid = localMarkers.every(m => remoteHtml.includes(m)) && remoteHtml.length > 5000;
-          if (!isValid) {
-            document.getElementById('integrityBanner').classList.add('visible');
+          const officialText = await res.text();
+          const localText = document.documentElement.outerHTML;
+          if (Math.abs(officialText.length - localText.length) > 2500) {
+            document.getElementById('tamperBanner').style.display = 'block';
           }
         } catch (e) {}
       }
 
-      /* === ЗАПУСК ПРИЛОЖЕНИЯ === */
-      loadState();
-      renderAll();
-      verifyOriginalBuild();
+      /* Инициализация событий */
+      function initEvents() {
+        /* Мобильное меню */
+        document.getElementById('mobileMenuBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.getElementById('sidebar').classList.toggle('open');
+        });
 
-      // Обработка ссылки-приглашения при открытии
-      if (window.location.hash && window.location.hash.startsWith('#invite=')) {
-        const hashPayload = window.location.hash;
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-        joinByInvitePayload(hashPayload).catch(err => alertBox(err.message));
+        document.getElementById('chatMain').addEventListener('click', () => {
+          const sb = document.getElementById('sidebar');
+          if (sb.classList.contains('open')) sb.classList.remove('open');
+        });
+
+        /* Тема */
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          saveState();
+          renderAll();
+        });
+
+        /* Очистка текущего чата */
+        document.getElementById('clearChatBtn').addEventListener('click', () => {
+          const chat = getActiveChat();
+          chat.messages = [];
+          saveState();
+          renderMessages(chat);
+        });
+
+        /* Облако */
+        document.getElementById('openCloudBtn').addEventListener('click', () => {
+          document.getElementById('tokenInput').value = '';
+          document.getElementById('pasteInviteInput').value = '';
+          document.getElementById('inviteResultBox').style.display = 'none';
+          document.getElementById('cloudModal').classList.add('open');
+        });
+
+        document.getElementById('createCloudChatBtn').addEventListener('click', createCloudChat);
+        document.getElementById('joinByInviteBtn').addEventListener('click', () => {
+          const val = document.getElementById('pasteInviteInput').value;
+          if (!val.trim()) return;
+          joinByInvitePayload(val).catch(err => {
+            document.getElementById('pasteInviteInput').value = '';
+            document.getElementById('pasteInviteInput').placeholder = err.message || 'Ошибка приглашения';
+          });
+        });
+
+        /* Профиль */
+        let pendingAvatar = '';
+        document.getElementById('myProfileBar').addEventListener('click', () => {
+          pendingAvatar = state.profile.avatar || '';
+          document.getElementById('myNameInput').value = state.profile.name || '';
+          const prev = document.getElementById('profilePreviewCircle');
+          prev.innerHTML = pendingAvatar
+            ? `<img src="${pendingAvatar}" alt="" />`
+            : (state.profile.name || 'Я').charAt(0).toUpperCase();
+          document.getElementById('profileModal').classList.add('open');
+        });
+
+        document.getElementById('chooseAvatarBtn').addEventListener('click', () => {
+          document.getElementById('avatarFileInput').click();
+        });
+
+        document.getElementById('avatarFileInput').addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          pendingAvatar = await compressImage(file, 160, 0.8);
+          document.getElementById('profilePreviewCircle').innerHTML = `<img src="${pendingAvatar}" alt="" />`;
+        });
+
+        document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+          const name = document.getElementById('myNameInput').value.trim() || 'Я';
+          state.profile.name = name;
+          state.profile.avatar = pendingAvatar;
+          saveState();
+          document.getElementById('profileModal').classList.remove('open');
+          renderAll();
+
+          for (const c of state.chats) {
+            if (c.type === 'cloud' && !c.deletedByPeer) {
+              await syncPushCloudChat(c, null).catch(() => {});
+            }
+          }
+        });
+
+        /* Отправка сообщений и фото */
+        document.getElementById('sendBtn').addEventListener('click', sendTextMessage);
+        document.getElementById('msgInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') sendTextMessage();
+        });
+
+        document.getElementById('attachPhotoBtn').addEventListener('click', () => {
+          document.getElementById('photoFileInput').click();
+        });
+        document.getElementById('photoFileInput').addEventListener('change', (e) => {
+          if (e.target.files[0]) {
+            handlePhotoSelected(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+
+        /* Лайтбокс фото */
+        document.getElementById('lightboxDownloadBtn').addEventListener('click', () => {
+          if (currentLightbox) {
+            downloadAndAutoDeletePhoto(currentLightbox.chatId, currentLightbox.msgId, currentLightbox.dataUrl);
+          }
+        });
+        document.getElementById('lightboxDeleteBtn').addEventListener('click', () => {
+          if (currentLightbox) {
+            deletePhotoOnly(currentLightbox.chatId, currentLightbox.msgId);
+          }
+        });
+
+        /* Звонок */
+        document.getElementById('startCallBtn').addEventListener('click', initiateAudioCall);
+
+        /* Настройки и подписка */
+        document.getElementById('openSettingsBtn').addEventListener('click', () => {
+          updateSubscriptionUI();
+          document.getElementById('settingsModal').classList.add('open');
+        });
+        document.getElementById('openSubFromBanner').addEventListener('click', () => {
+          updateSubscriptionUI();
+          document.getElementById('settingsModal').classList.add('open');
+        });
+
+        document.getElementById('paySubBtn').addEventListener('click', () => {
+          window.open('https://auth.robokassa.ru/Merchant/Index.aspx', '_blank', 'noopener');
+        });
+
+        document.getElementById('activateCodeBtn').addEventListener('click', () => {
+          const code = document.getElementById('promoCodeInput').value.trim().toUpperCase();
+          if (code === 'TOKEN99' || code.startsWith('TC-PRO-')) {
+            state.subUntilTs = Math.max(Date.now(), state.subUntilTs) + 30 * 24 * 60 * 60 * 1000;
+            saveState();
+            updateSubscriptionUI();
+            document.getElementById('promoCodeInput').value = '';
+          }
+        });
+
+        /* Резервное копирование */
+        document.getElementById('exportBackupBtn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          const fileName = `TokenChat_${new Date().toISOString().slice(0, 10)}.tcbackup`;
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          document.getElementById('backupInfoMsg').textContent = `Файл ${fileName} сохранён в папку «Загрузки».`;
+        });
+
+        document.getElementById('importBackupBtn').addEventListener('click', () => {
+          document.getElementById('backupFileInput').click();
+        });
+        document.getElementById('backupFileInput').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const imported = JSON.parse(reader.result);
+              if (imported && Array.isArray(imported.chats)) {
+                state = imported;
+                saveState();
+                renderAll();
+                document.getElementById('backupInfoMsg').textContent = 'Резервная копия успешно восстановлена.';
+              }
+            } catch (err) {}
+          };
+          reader.readAsText(file);
+        });
+
+        /* Закрытие модалок */
+        document.querySelectorAll('[data-close]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById(btn.dataset.close).classList.remove('open');
+          });
+        });
       }
 
-      // Фоновый опрос облачных чатов и входящих звонков каждые 2 секунды
-      pollTimer = setInterval(() => {
-        if (!navigator.onLine) return;
-        state.chats.filter(c => c.type !== 'local' && !c.deletedByPeer).forEach(chat => {
-          syncCloudChat(chat, false);
-        });
-      }, 2000);
+      /* Запуск */
+      loadState();
+      applyTimePatternTint();
+      setInterval(applyTimePatternTint, 60000);
+      initEvents();
+      renderAll();
+
+      /* Автоподключение если открыто по ссылке-приглашению */
+      if (window.location.hash && window.location.hash.includes('#invite=')) {
+        const hashVal = window.location.hash;
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        joinByInvitePayload(hashVal).catch(() => {});
+      }
+
+      setInterval(pollCloudChats, 1800);
+      verifyBuildIntegrity();
     })();
   </script>
 </body>
