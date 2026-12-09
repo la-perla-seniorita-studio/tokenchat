@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TokenChat — Приватный веб-мессенджер</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%23f4f5f7' stroke='%23d1d5db' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%2318181b' stroke-width='3'/%3E%3Cpath d='M26 26h12M32 26v13' stroke='%2318181b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-dark">
+  <!-- Экран необратимой блокировки при нарушении правил безопасности -->
+  <div id="securityLockScreen" class="security-lock-screen hidden" role="alertdialog" aria-modal="true">
+    <div class="lock-card">
+      <div class="lock-icon">
+        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2>Доступ к TokenChat заблокирован</h2>
+      <p>Локальный модуль безопасности зафиксировал попытку передачи запрещённого контента, угроз или мошеннической информации.</p>
+      <p class="lock-sub">Согласно пункту 4 Пользовательского соглашения работа приложения на данном устройстве прекращена без возможности восстановления и возврата средств.</p>
+      <div class="lock-contact">Почта для обращений: support@tokenchat.ru</div>
+    </div>
+  </div>
+
+  <!-- Модальное окно первого входа с Пользовательским соглашением -->
+  <div id="termsGateModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div class="brand-inline">
+          <span class="token-logo-badge" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="28" height="28">
+              <rect x="4" y="4" width="56" height="56" rx="16" fill="#f4f5f7" stroke="#d1d5db" stroke-width="2"></rect>
+              <circle cx="32" cy="32" r="14" fill="none" stroke="#18181b" stroke-width="3.2"></circle>
+              <path d="M26 26h12M32 26v13" stroke="#18181b" stroke-width="3.2" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <h3>Добро пожаловать в TokenChat</h3>
+        </div>
+      </div>
+      <div class="terms-scroll-box">
+        <h4>Пользовательское соглашение и политика конфиденциальности</h4>
+        <p><strong>1. Статус программного обеспечения:</strong> TokenChat является автономным клиентским приложением для локального сквозного шифрования (AES-256-GCM). Разработчик не является оператором связи, не располагает собственными серверами хранения переписки и не имеет технического доступа к ключам или содержимому сообщений пользователей.</p>
+        <p><strong>2. Хранение данных и облако:</strong> Локальная история переписки хранится на устройстве пользователя в зашифрованном виде. При подключении облачной синхронизации зашифрованные пакеты передаются исключительно в личный приватный контейнер (GitHub Gist) самого пользователя по его персональному токену доступа.</p>
+        <p><strong>3. Обязанности и ответственность пользователя:</strong> Пользователь самостоятельно отвечает за сохранность своего токена доступа, секретного кода чата и за содержание передаваемой информации. Запрещается использовать TokenChat для угроз, шантажа, мошенничества, распространения вредоносных ссылок, запрещённых веществ, оружия, экстремистских материалов и любых противоправных действий.</p>
+        <p><strong>4. Автоматический фильтр безопасности и блокировка:</strong> В клиентское приложение встроен локальный модуль проверки безопасности (Client-Side Guard), работающий на устройстве отправителя без передачи переписки третьим лицам. При выявлении грубых нарушений отправка блокируется, локальные данные удаляются, а доступ к приложению в браузере нарушителя аннулируется без возврата оплаченной подписки.</p>
+        <p><strong>5. Подписка и поддержка:</strong> Первый месяц использования предоставляется бесплатно без рекламных блоков. Далее в интерфейсе может отображаться информационный баннер, отключаемый по подписке 99 ₽/мес через платёжный шлюз Robokassa. Контактный email службы поддержки: <strong>support@tokenchat.ru</strong>.</p>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="acceptTermsCheckbox" />
+        <span>Я прочитал(а) и принимаю условия Пользовательского соглашения и обязуюсь использовать TokenChat только в законных целях.</span>
+      </label>
+      <button id="acceptTermsBtn" class="btn-primary full-width" disabled>Продолжить работу</button>
+    </div>
+  </div>
+
+  <!-- Основная оболочка приложения -->
+  <div id="appShell" class="app-shell">
+    <!-- Предупреждение при модификации кода сборки -->
+    <div id="tamperBanner" class="tamper-banner hidden" role="alert">
+      Неоригинальная сборка! Лучше скачайте оригинал!
+    </div>
+
+    <!-- Индикатор истечения срока токена -->
+    <div id="tokenExpiredBanner" class="warning-banner hidden">
+      <span>Срок действия токена GitHub истёк. Создайте новый бессрочный токен (No expiration) и обновите подключение.</span>
+      <button id="reopenCloudFromBanner" class="btn-mini">Обновить</button>
+    </div>
+
+    <!-- Баннер 1-минутного режима подключения -->
+    <div id="tempSessionBanner" class="info-banner hidden">
+      <span>Временный канал без кода: отправьте придуманный код собеседнику. Осталось: <strong id="tempTimerText">01:00</strong></span>
+      <button id="switchToPermanentBtn" class="btn-mini">Ввести код</button>
+    </div>
+
+    <!-- Панель входящего или активного аудиовызова 1-на-1 -->
+    <div id="callBar" class="call-bar hidden">
+      <div class="call-info">
+        <span class="call-pulse"></span>
+        <div>
+          <div id="callTitle" class="call-title">Аудиовызов</div>
+          <div id="callStatusText" class="call-sub">Соединение...</div>
+        </div>
+      </div>
+      <div class="call-actions">
+        <button id="acceptCallBtn" class="btn-call-accept hidden">Ответить</button>
+        <button id="muteCallBtn" class="btn-icon-round" title="Микрофон">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+          </svg>
+        </button>
+        <button id="hangupCallBtn" class="btn-call-end" title="Завершить">Завершить</button>
+      </div>
+    </div>
+
+    <div class="workspace-grid">
+      <!-- Боковая панель списка чатов слева -->
+      <aside id="chatsSidebar" class="chats-sidebar">
+        <div class="sidebar-top">
+          <div class="brand-block">
+            <span class="token-logo-badge" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="32" height="32">
+                <rect x="4" y="4" width="56" height="56" rx="16" fill="#f4f5f7" stroke="#d1d5db" stroke-width="2"></rect>
+                <circle cx="32" cy="32" r="14" fill="none" stroke="#18181b" stroke-width="3.2"></circle>
+                <path d="M26 26h12M32 26v13" stroke="#18181b" stroke-width="3.2" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <span class="brand-name">TokenChat</span>
+          </div>
+          <button id="closeSidebarBtn" class="btn-icon mobile-only" title="Закрыть список">✕</button>
+        </div>
+
+        <div class="sidebar-section-label">Мои чаты</div>
+        <div id="chatListContainer" class="chat-list"></div>
+
+        <!-- Карточка «Мой профиль» внизу боковой панели -->
+        <div class="sidebar-profile-footer">
+          <button id="openMyProfileBtn" class="my-profile-card" title="Настроить моё имя и фото">
+            <div id="myAvatarPreviewSidebar" class="avatar-circle small">Я</div>
+            <div class="my-profile-meta">
+              <div id="myNameSidebar" class="my-profile-name">Я</div>
+              <div class="my-profile-hint">Мой профиль • Изменить</div>
+            </div>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Основная колонка переписки -->
+      <main class="chat-main">
+        <!-- Верхняя шапка активного чата -->
+        <header class="chat-header">
+          <div class="header-left">
+            <button id="openSidebarBtn" class="btn-icon mobile-only" title="Список чатов">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+            <button id="peerInfoBtn" class="peer-header-trigger" title="Профиль собеседника">
+              <div id="peerAvatarHeader" class="avatar-circle">С</div>
+              <div class="peer-meta">
+                <div class="peer-title-row">
+                  <span id="peerNameHeader" class="peer-name">Собеседник</span>
+                  <span id="chatRoleBadge" class="role-badge hidden">Создатель</span>
+                </div>
+                <div id="chatStatusLine" class="chat-status">Локальный режим</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="header-actions">
+            <button id="startAudioCallBtn" class="btn-header-pill" title="Аудиовызов 1-на-1">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+              <span>Аудиовызов</span>
+            </button>
+            <button id="openCloudBtn" class="btn-icon" title="Подключить облако">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+              </svg>
+            </button>
+            <button id="clearCurrentChatBtn" class="btn-icon" title="Очистить текущий чат">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6M14 11v6"></path>
+              </svg>
+            </button>
+            <button id="toggleThemeBtn" class="btn-icon" title="Сменить тему">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+              </svg>
+            </button>
+            <button id="openSettingsBtn" class="btn-icon" title="Настройки и информация">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Аккуратный горизонтальный баннер РСЯ (показывается после 30 дней при отсутствии подписки) -->
+        <div id="adBannerSlot" class="ad-banner-slot hidden">
+          <div class="ad-banner-content">
+            <span class="ad-tag">Реклама</span>
+            <span id="yandex_rtb_banner_text" class="ad-text">Безопасное общение без слежки • Отключите баннер за 99 ₽/мес</span>
+          </div>
+          <button id="disableAdsFromBannerBtn" class="btn-ad-remove">Убрать за 99 ₽</button>
+        </div>
+
+        <!-- Лента сообщений с фирменным фоновым паттерном -->
+        <section id="messagesContainer" class="messages-area">
+          <div id="emptyStateCard" class="empty-state-card">
+            <div class="empty-logo-wrap">
+              <svg viewBox="0 0 64 64" width="54" height="54">
+                <rect x="4" y="4" width="56" height="56" rx="16" fill="#f4f5f7" stroke="#d1d5db" stroke-width="2"></rect>
+                <circle cx="32" cy="32" r="14" fill="none" stroke="#18181b" stroke-width="3.2"></circle>
+                <path d="M26 26h12M32 26v13" stroke="#18181b" stroke-width="3.2" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <h2>TokenChat</h2>
+            <p>Пишите заметки локально или нажмите на иконку облака вверху, чтобы подключить собеседника.</p>
+          </div>
+          <div id="messagesList" class="messages-list"></div>
+        </section>
+
+        <!-- Нижняя панель ввода -->
+        <footer class="composer-bar">
+          <label class="btn-icon attach-btn" title="Прикрепить фото (EXIF удаляется автоматически)">
+            <input type="file" id="photoInput" accept="image/*" hidden />
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+          </label>
+          <textarea id="messageInput" rows="1" placeholder="Сообщение..."></textarea>
+          <button id="sendMessageBtn" class="btn-send-summer" title="Отправить">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Модальное окно «Подключить облако» -->
+  <div id="cloudModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Подключить облако</h3>
+        <button class="btn-icon modal-close" data-close="cloudModal">✕</button>
+      </div>
+      <div class="guide-box">
+        <strong>Как подключить:</strong>
+        <ol class="compact-steps">
+          <li><strong>Первый вход (1 мин):</strong> введите только <em>Токен</em> (срок <strong>Бессрочно / No expiration</strong>, право <code>gist</code>), чтобы отправить код в чат.</li>
+          <li><strong>Постоянный чат:</strong> введите <em>Токен</em> и <em>Секретный код</em>, нажмите <strong>«Подключить»</strong>.</li>
+          <li><strong>Пригласить друга:</strong> после подключения ниже появится кнопка <strong>«Скопировать ссылку»</strong> для входа в 1 клик.</li>
+        </ol>
+      </div>
+      <div class="form-group">
+        <label for="tokenInput">Токен доступа (GitHub Token)</label>
+        <input type="password" id="tokenInput" autocomplete="off" placeholder="Введите токен..." />
+      </div>
+      <div class="form-group">
+        <label for="secretCodeInput">Секретный код чата</label>
+        <input type="text" id="secretCodeInput" autocomplete="off" placeholder="Введите или придумайте код..." />
+      </div>
+      <button id="connectCloudBtn" class="btn-primary full-width">Подключить</button>
+
+      <!-- Блок приглашения и отключения (появляется после успешного подключения) -->
+      <div id="connectedActionsBlock" class="connected-actions hidden">
+        <button id="copyInviteLinkBtn" class="btn-secondary full-width">Скопировать ссылку-приглашение</button>
+        <div id="clipboardCountdown" class="helper-hint hidden">Ссылка скопирована. Буфер обмена очистится через 60 сек.</div>
+        <button id="disconnectCloudBtn" class="btn-danger-outline full-width">Отключить облако в этом чате</button>
+      </div>
+
+      <div id="buildStatusCloud" class="build-status-authentic">Подлинный TokenChat • Оригинальная сборка</div>
+    </div>
+  </div>
+
+  <!-- Модальное окно «Мой профиль» (настройки создателя/владельца устройства) -->
+  <div id="myProfileModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Мой профиль</h3>
+        <button class="btn-icon modal-close" data-close="myProfileModal">✕</button>
+      </div>
+      <p class="modal-desc">Ваше имя и фото передаются собеседнику в зашифрованный канал. Собеседник настроит свои данные сам.</p>
+
+      <div class="avatar-picker-box">
+        <div id="myAvatarModalCircle" class="avatar-circle large">Я</div>
+        <label class="btn-photo-choose">
+          <input type="file" id="myAvatarFileInput" accept="image/*" hidden />
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span>Выбрать фото</span>
+        </label>
+        <button id="resetMyAvatarBtn" class="btn-text-muted" type="button">Удалить фото</button>
+      </div>
+
+      <div class="form-group">
+        <label for="myNameInput">Моё имя в чатах</label>
+        <input type="text" id="myNameInput" maxlength="28" placeholder="Введите ваше имя..." />
+      </div>
+      <button id="saveMyProfileBtn" class="btn-primary full-width">Сохранить мой профиль</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно «Карточка собеседника» -->
+  <div id="peerProfileModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Карточка собеседника</h3>
+        <button class="btn-icon modal-close" data-close="peerProfileModal">✕</button>
+      </div>
+      <div class="peer-card-summary">
+        <div id="peerModalAvatar" class="avatar-circle large">С</div>
+        <div>
+          <div id="peerModalDisplayName" class="peer-modal-name">Собеседник</div>
+          <div id="peerModalRoleText" class="peer-modal-role">Локальный чат</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="peerAliasInput">Локальная подпись чата (видна только вам)</label>
+        <input type="text" id="peerAliasInput" maxlength="28" placeholder="Например: Коллега или Семья..." />
+      </div>
+      <button id="savePeerAliasBtn" class="btn-primary full-width">Сохранить подпись</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно «Настройки и информация» -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>Настройки и информация</h3>
+        <button class="btn-icon modal-close" data-close="settingsModal">✕</button>
+      </div>
+
+      <!-- Блок подписки 99 ₽/мес через Robokassa -->
+      <div class="settings-section-box">
+        <div class="settings-box-title">Подписка и реклама</div>
+        <div id="subscriptionStatusText" class="sub-status-line">Пробный период без рекламы: осталось 30 дн.</div>
+        <div class="sub-actions-row">
+          <a id="robokassaPayLink" href="https://auth.robokassa.ru/Merchant/Index.aspx" target="_blank" rel="noopener noreferrer" class="btn-primary">Оплатить 99 ₽/мес (Robokassa • СБП)</a>
+        </div>
+        <div class="promo-activate-row">
+          <input type="text" id="subCodeInput" placeholder="Код подписки после оплаты..." />
+          <button id="activateSubBtn" class="btn-secondary">Активировать</button>
+        </div>
+      </div>
+
+      <!-- Блок резервного копирования -->
+      <div class="settings-section-box">
+        <div class="settings-box-title">Резервная копия чатов</div>
+        <div class="backup-buttons-row">
+          <button id="exportBackupBtn" class="btn-secondary">Сохранить резервную копию</button>
+          <label class="btn-secondary file-label-btn">
+            <input type="file" id="importBackupInput" accept=".tcbackup,.json" hidden />
+            <span>Восстановить из копии</span>
+          </label>
+        </div>
+        <div id="backupFeedbackBox" class="backup-feedback hidden"></div>
+      </div>
+
+      <!-- Полное Пользовательское соглашение и статус оригинала -->
+      <div class="settings-section-box">
+        <div class="settings-box-title">Пользовательское соглашение</div>
+        <div class="terms-scroll-box compact-terms">
+          <p><strong>1. Клиентское шифрование:</strong> TokenChat шифрует переписку локально (AES-256-GCM). Разработчик не хранит сообщения и не имеет доступа к ключам.</p>
+          <p><strong>2. Личное облако:</strong> При синхронизации данные сохраняются только в приватный GitHub Gist самого пользователя.</p>
+          <p><strong>3. Правила использования:</strong> Запрещены угрозы, мошенничество, спам и противоправный контент. При фиксации нарушения локальный фильтр безопасности блокирует доступ навсегда без возврата средств.</p>
+          <p><strong>4. Служба поддержки:</strong> По вопросам работы приложения и подписки обращайтесь на email: <strong>support@tokenchat.ru</strong>.</p>
+        </div>
+        <div class="support-and-origin">
+          <div>Поддержка: <strong>support@tokenchat.ru</strong></div>
+          <div id="buildStatusSettings" class="build-status-authentic">Подлинный TokenChat • Оригинальная сборка</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Компактное всплывающее уведомление (Toast) -->
+  <div id="toastNotice" class="toast-notice hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
