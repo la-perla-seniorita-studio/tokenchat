@@ -2,391 +2,2073 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f1117" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TokenChat — Приватный веб-мессенджер</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%23f4f5f7' stroke='%23d1d5db' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%2318181b' stroke-width='3'/%3E%3Cpath d='M26 26h12M32 26v13' stroke='%2318181b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="style.css" />
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="" />
+  <style>
+    :root {
+      --bg-base: #f2f4f8;
+      --bg-glass: rgba(255, 255, 255, 0.86);
+      --bg-glass-strong: rgba(255, 255, 255, 0.96);
+      --bg-card: rgba(255, 255, 255, 0.72);
+      --bg-input: rgba(255, 255, 255, 0.95);
+      --border-color: rgba(15, 23, 42, 0.09);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --bubble-out: #e2e8f0;
+      --bubble-out-text: #0f172a;
+      --bubble-in: rgba(255, 255, 255, 0.95);
+      --send-btn-bg: #a3e635;
+      --send-btn-text: #1a2e05;
+      --shadow-soft: 0 12px 32px rgba(15, 23, 42, 0.07);
+      --danger: #dc2626;
+      --success: #16a34a;
+      --pattern-opacity: 0.065;
+    }
+
+    body.dark {
+      --bg-base: #090a0f;
+      --bg-glass: rgba(20, 23, 33, 0.84);
+      --bg-glass-strong: rgba(22, 26, 37, 0.96);
+      --bg-card: rgba(255, 255, 255, 0.05);
+      --bg-input: rgba(30, 35, 48, 0.94);
+      --border-color: rgba(255, 255, 255, 0.09);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --bubble-out: #1e293b;
+      --bubble-out-text: #f8fafc;
+      --bubble-in: rgba(28, 33, 46, 0.94);
+      --send-btn-bg: #a3e635;
+      --send-btn-text: #1a2e05;
+      --shadow-soft: 0 14px 36px rgba(0, 0, 0, 0.45);
+      --pattern-opacity: 0.055;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      overflow: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: var(--pattern-opacity);
+      background-repeat: repeat;
+      background-size: 220px 220px;
+      background-image: var(--bg-pattern-url);
+      z-index: 0;
+    }
+
+    .integrity-banner {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 9999;
+      background: #dc2626;
+      color: #ffffff;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.35);
+      display: none;
+    }
+    .integrity-banner.active { display: block; }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      height: 100%;
+      width: 100%;
+    }
+    .app-shell.with-banner {
+      height: calc(100% - 34px);
+      margin-top: 34px;
+    }
+
+    /* Боковая панель слева */
+    .sidebar {
+      width: 300px;
+      min-width: 280px;
+      height: 100%;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+    }
+
+    .sidebar-header {
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .sidebar-section-label {
+      padding: 14px 18px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .chat-item:hover { background: var(--bg-input); }
+    .chat-item.active {
+      background: var(--bg-input);
+      border-color: rgba(15, 23, 42, 0.22);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    body.dark .chat-item.active { border-color: rgba(255, 255, 255, 0.25); }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg-base);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-main);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .chat-item-info { flex: 1; min-width: 0; }
+    .chat-item-top { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .chat-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .role-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .chat-item-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-del-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .chat-del-btn:hover { background: rgba(220, 38, 38, 0.12); color: var(--danger); }
+
+    .sidebar-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .sidebar-footer:hover { background: var(--bg-card); }
+    .my-profile-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Основная область чата */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .topbar {
+      margin: 12px 16px 0;
+      padding: 10px 14px;
+      border-radius: 20px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .peer-meta { min-width: 0; }
+    .peer-name {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .peer-status {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--bg-input); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.connected { border-color: rgba(22, 163, 74, 0.45); color: var(--success); }
+
+    .call-pill-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .call-pill-btn:hover { background: var(--bg-input); }
+
+    /* Мобильные кнопки управления панелью скрыты на ПК */
+    .mobile-only-btn { display: none; }
+
+    /* Плашка рекламы */
+    .ad-bar {
+      margin: 10px 16px 0;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border-color);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .ad-bar.visible { display: flex; }
+    .ad-remove-link {
+      border: none;
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Панель звонка */
+    .call-bar {
+      margin: 10px 16px 0;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--bg-glass-strong);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-soft);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .call-bar.active { display: flex; }
+    .call-bar-actions { display: flex; gap: 8px; }
+    .small-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .small-btn.danger { background: rgba(220, 38, 38, 0.12); color: var(--danger); border-color: rgba(220, 38, 38, 0.25); }
+
+    /* Лента сообщений */
+    .messages-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .welcome-card {
+      margin: auto;
+      max-width: 380px;
+      padding: 28px 24px;
+      border-radius: 24px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-soft);
+      text-align: center;
+    }
+    .welcome-card h2 { font-size: 18px; margin: 12px 0 8px; }
+    .welcome-card p { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 74%;
+    }
+    .msg-row.out { align-self: flex-end; align-items: flex-end; }
+    .msg-row.in { align-self: flex-start; align-items: flex-start; }
+
+    .msg-bubble {
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .msg-row.out .msg-bubble {
+      background: var(--bubble-out);
+      color: var(--bubble-out-text);
+      border-bottom-right-radius: 6px;
+    }
+    .msg-row.in .msg-bubble {
+      background: var(--bubble-in);
+      color: var(--text-main);
+      border-bottom-left-radius: 6px;
+    }
+
+    /* Фото без чёрной рамки */
+    .msg-photo-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg-photo-img {
+      max-width: 260px;
+      max-height: 260px;
+      width: auto;
+      height: auto;
+      border-radius: 14px;
+      display: block;
+      cursor: zoom-in;
+      border: none;
+      outline: none;
+      background: transparent;
+    }
+    .msg-photo-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .photo-action-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .photo-action-btn:hover { opacity: 0.88; }
+    .photo-action-btn.del { color: var(--danger); }
+
+    .photo-deleted-note {
+      font-size: 12px;
+      font-style: italic;
+      color: var(--text-muted);
+      padding: 4px 2px;
+    }
+
+    .msg-meta {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    /* Панель ввода */
+    .composer {
+      margin: 0 16px 14px;
+      padding: 8px 10px;
+      border-radius: 22px;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .composer-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 14px;
+      padding: 8px 6px;
+      outline: none;
+    }
+    .composer-input::placeholder { color: var(--text-muted); }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--send-btn-bg);
+      color: var(--send-btn-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .send-btn:hover { filter: brightness(0.96); }
+    .send-btn:active { transform: scale(0.94); }
+
+    /* Модальные окна */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(9, 10, 15, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      border-radius: 24px;
+      background: var(--bg-glass-strong);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { font-size: 17px; font-weight: 700; }
+
+    .field-group { margin-bottom: 12px; }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .text-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+    .text-input:focus { border-color: rgba(15, 23, 42, 0.35); }
+    body.dark .text-input:focus { border-color: rgba(255, 255, 255, 0.35); }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .primary-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: none;
+      background: var(--text-main);
+      color: var(--bg-base);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .secondary-btn {
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .secondary-btn.danger { color: var(--danger); }
+
+    .hint-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .genuine-badge {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(22, 163, 74, 0.1);
+      border: 1px solid rgba(22, 163, 74, 0.25);
+      color: var(--success);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Красивый выбор аватара в профиле */
+    .avatar-picker-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .avatar-preview-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+    .avatar-preview-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-cam-tag {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(15, 23, 42, 0.65);
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 0;
+      text-align: center;
+    }
+
+    /* Полноэкранный предпросмотр фото */
+    .lightbox-card {
+      width: 100%;
+      max-width: 680px;
+      padding: 16px;
+      border-radius: 22px;
+      background: var(--bg-glass-strong);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 70vh;
+      border-radius: 14px;
+      display: block;
+    }
+
+    .agreement-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    /* Экран блокировки за нарушения */
+    .lockout-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      background: #090a0f;
+      color: #f8fafc;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .lockout-screen.active { display: flex; }
+    .lockout-box { max-width: 420px; }
+    .lockout-box h2 { color: #ef4444; margin-bottom: 10px; }
+    .lockout-box p { font-size: 14px; line-height: 1.55; color: #cbd5e1; }
+
+    /* Адаптивность для мобильных экранов */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0; left: 0; bottom: 0;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-only-btn { display: inline-flex; }
+      .msg-row { max-width: 86%; }
+    }
+  </style>
 </head>
-<body class="theme-dark">
-  <!-- Экран необратимой блокировки при нарушении правил безопасности -->
-  <div id="securityLockScreen" class="security-lock-screen hidden" role="alertdialog" aria-modal="true">
-    <div class="lock-card">
-      <div class="lock-icon">
-        <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="11" width="18" height="11" rx="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-      </div>
+<body>
+  <div id="integrityBanner" class="integrity-banner">
+    Неоригинальная сборка! Лучше скачайте оригинал!
+  </div>
+
+  <div id="lockoutScreen" class="lockout-screen">
+    <div class="lockout-box">
       <h2>Доступ к TokenChat заблокирован</h2>
-      <p>Локальный модуль безопасности зафиксировал попытку передачи запрещённого контента, угроз или мошеннической информации.</p>
-      <p class="lock-sub">Согласно пункту 4 Пользовательского соглашения работа приложения на данном устройстве прекращена без возможности восстановления и возврата средств.</p>
-      <div class="lock-contact">Почта для обращений: support@tokenchat.ru</div>
+      <p>Локальный фильтр безопасности зафиксировал попытку отправки запрещённого контента или угроз. Работа приложения на этом устройстве остановлена в соответствии с Пользовательским соглашением.</p>
     </div>
   </div>
 
-  <!-- Модальное окно первого входа с Пользовательским соглашением -->
-  <div id="termsGateModal" class="modal-backdrop hidden">
-    <div class="modal-card modal-wide">
-      <div class="modal-header">
-        <div class="brand-inline">
-          <span class="token-logo-badge" aria-hidden="true">
-            <svg viewBox="0 0 64 64" width="28" height="28">
-              <rect x="4" y="4" width="56" height="56" rx="16" fill="#f4f5f7" stroke="#d1d5db" stroke-width="2"></rect>
-              <circle cx="32" cy="32" r="14" fill="none" stroke="#18181b" stroke-width="3.2"></circle>
-              <path d="M26 26h12M32 26v13" stroke="#18181b" stroke-width="3.2" stroke-linecap="round"></path>
-            </svg>
-          </span>
-          <h3>Добро пожаловать в TokenChat</h3>
-        </div>
-      </div>
-      <div class="terms-scroll-box">
-        <h4>Пользовательское соглашение и политика конфиденциальности</h4>
-        <p><strong>1. Статус программного обеспечения:</strong> TokenChat является автономным клиентским приложением для локального сквозного шифрования (AES-256-GCM). Разработчик не является оператором связи, не располагает собственными серверами хранения переписки и не имеет технического доступа к ключам или содержимому сообщений пользователей.</p>
-        <p><strong>2. Хранение данных и облако:</strong> Локальная история переписки хранится на устройстве пользователя в зашифрованном виде. При подключении облачной синхронизации зашифрованные пакеты передаются исключительно в личный приватный контейнер (GitHub Gist) самого пользователя по его персональному токену доступа.</p>
-        <p><strong>3. Обязанности и ответственность пользователя:</strong> Пользователь самостоятельно отвечает за сохранность своего токена доступа, секретного кода чата и за содержание передаваемой информации. Запрещается использовать TokenChat для угроз, шантажа, мошенничества, распространения вредоносных ссылок, запрещённых веществ, оружия, экстремистских материалов и любых противоправных действий.</p>
-        <p><strong>4. Автоматический фильтр безопасности и блокировка:</strong> В клиентское приложение встроен локальный модуль проверки безопасности (Client-Side Guard), работающий на устройстве отправителя без передачи переписки третьим лицам. При выявлении грубых нарушений отправка блокируется, локальные данные удаляются, а доступ к приложению в браузере нарушителя аннулируется без возврата оплаченной подписки.</p>
-        <p><strong>5. Подписка и поддержка:</strong> Первый месяц использования предоставляется бесплатно без рекламных блоков. Далее в интерфейсе может отображаться информационный баннер, отключаемый по подписке 99 ₽/мес через платёжный шлюз Robokassa. Контактный email службы поддержки: <strong>support@tokenchat.ru</strong>.</p>
-      </div>
-      <label class="checkbox-row">
-        <input type="checkbox" id="acceptTermsCheckbox" />
-        <span>Я прочитал(а) и принимаю условия Пользовательского соглашения и обязуюсь использовать TokenChat только в законных целях.</span>
-      </label>
-      <button id="acceptTermsBtn" class="btn-primary full-width" disabled>Продолжить работу</button>
-    </div>
-  </div>
-
-  <!-- Основная оболочка приложения -->
   <div id="appShell" class="app-shell">
-    <!-- Предупреждение при модификации кода сборки -->
-    <div id="tamperBanner" class="tamper-banner hidden" role="alert">
-      Неоригинальная сборка! Лучше скачайте оригинал!
-    </div>
+    <!-- Левая панель чатов и профиля -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-box">
+          <svg width="28" height="28" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="9" stroke="currentColor" stroke-width="2.4"/>
+            <circle cx="18" cy="18" r="9.5" stroke="currentColor" stroke-width="2.2"/>
+            <path d="M13.5 14H22.5M18 14V23.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          <span>TokenChat</span>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only-btn" type="button" aria-label="Закрыть панель">✕</button>
+      </div>
 
-    <!-- Индикатор истечения срока токена -->
-    <div id="tokenExpiredBanner" class="warning-banner hidden">
-      <span>Срок действия токена GitHub истёк. Создайте новый бессрочный токен (No expiration) и обновите подключение.</span>
-      <button id="reopenCloudFromBanner" class="btn-mini">Обновить</button>
-    </div>
+      <div class="sidebar-section-label">Мои чаты</div>
+      <div id="chatList" class="chat-list"></div>
 
-    <!-- Баннер 1-минутного режима подключения -->
-    <div id="tempSessionBanner" class="info-banner hidden">
-      <span>Временный канал без кода: отправьте придуманный код собеседнику. Осталось: <strong id="tempTimerText">01:00</strong></span>
-      <button id="switchToPermanentBtn" class="btn-mini">Ввести код</button>
-    </div>
+      <div id="myProfileTrigger" class="sidebar-footer">
+        <div id="myAvatarSmall" class="avatar">Я</div>
+        <div id="myNameSmall" class="my-profile-name">Я</div>
+        <span class="icon-btn" style="width:30px;height:30px;border:none;background:transparent;" aria-label="Редактировать профиль">✎</span>
+      </div>
+    </aside>
 
-    <!-- Панель входящего или активного аудиовызова 1-на-1 -->
-    <div id="callBar" class="call-bar hidden">
-      <div class="call-info">
-        <span class="call-pulse"></span>
-        <div>
-          <div id="callTitle" class="call-title">Аудиовызов</div>
-          <div id="callStatusText" class="call-sub">Соединение...</div>
+    <!-- Правая основная область чата -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn mobile-only-btn" type="button" aria-label="Открыть чаты">☰</button>
+          <div id="peerAvatar" class="avatar">Л</div>
+          <div class="peer-meta">
+            <div id="peerName" class="peer-name">Локальный чат</div>
+            <div id="peerStatus" class="peer-status">Локальный режим</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="audioCallBtn" class="call-pill-btn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            <span>Аудиовызов</span>
+          </button>
+
+          <button id="cloudBtn" class="icon-btn" type="button" aria-label="Подключить облако">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            </svg>
+          </button>
+
+          <button id="clearChatTopBtn" class="icon-btn" type="button" aria-label="Очистить текущий чат">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+          </button>
+
+          <button id="themeBtn" class="icon-btn" type="button" aria-label="Сменить тему">☀</button>
+
+          <button id="settingsBtn" class="icon-btn" type="button" aria-label="Настройки">⚙</button>
+        </div>
+      </header>
+
+      <div id="adBar" class="ad-bar">
+        <span>Реклама TokenChat — приватное общение без слежки и серверов</span>
+        <button id="openPayFromAdBtn" class="ad-remove-link" type="button">Убрать • 99 ₽</button>
+      </div>
+
+      <div id="callBar" class="call-bar">
+        <div id="callStatusText" style="font-size:13px;font-weight:600;">Аудиовызов...</div>
+        <div class="call-bar-actions">
+          <button id="answerCallBtn" class="small-btn" type="button" style="display:none;">Ответить</button>
+          <button id="muteCallBtn" class="small-btn" type="button">Микрофон</button>
+          <button id="hangupCallBtn" class="small-btn danger" type="button">Сброс</button>
         </div>
       </div>
-      <div class="call-actions">
-        <button id="acceptCallBtn" class="btn-call-accept hidden">Ответить</button>
-        <button id="muteCallBtn" class="btn-icon-round" title="Микрофон">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-            <line x1="12" y1="19" x2="12" y2="23"></line>
+
+      <section id="messagesWrap" class="messages-wrap"></section>
+
+      <footer class="composer">
+        <input id="photoInput" type="file" accept="image/*" style="display:none;" />
+        <button id="attachPhotoBtn" class="icon-btn" type="button" aria-label="Отправить фото">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
           </svg>
         </button>
-        <button id="hangupCallBtn" class="btn-call-end" title="Завершить">Завершить</button>
-      </div>
-    </div>
 
-    <div class="workspace-grid">
-      <!-- Боковая панель списка чатов слева -->
-      <aside id="chatsSidebar" class="chats-sidebar">
-        <div class="sidebar-top">
-          <div class="brand-block">
-            <span class="token-logo-badge" aria-hidden="true">
-              <svg viewBox="0 0 64 64" width="32" height="32">
-                <rect x="4" y="4" width="56" height="56" rx="16" fill="#f4f5f7" stroke="#d1d5db" stroke-width="2"></rect>
-                <circle cx="32" cy="32" r="14" fill="none" stroke="#18181b" stroke-width="3.2"></circle>
-                <path d="M26 26h12M32 26v13" stroke="#18181b" stroke-width="3.2" stroke-linecap="round"></path>
-              </svg>
-            </span>
-            <span class="brand-name">TokenChat</span>
-          </div>
-          <button id="closeSidebarBtn" class="btn-icon mobile-only" title="Закрыть список">✕</button>
-        </div>
+        <input id="messageInput" class="composer-input" type="text" placeholder="Сообщение..." autocomplete="off" />
 
-        <div class="sidebar-section-label">Мои чаты</div>
-        <div id="chatListContainer" class="chat-list"></div>
-
-        <!-- Карточка «Мой профиль» внизу боковой панели -->
-        <div class="sidebar-profile-footer">
-          <button id="openMyProfileBtn" class="my-profile-card" title="Настроить моё имя и фото">
-            <div id="myAvatarPreviewSidebar" class="avatar-circle small">Я</div>
-            <div class="my-profile-meta">
-              <div id="myNameSidebar" class="my-profile-name">Я</div>
-              <div class="my-profile-hint">Мой профиль • Изменить</div>
-            </div>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 20h9"></path>
-              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-            </svg>
-          </button>
-        </div>
-      </aside>
-
-      <!-- Основная колонка переписки -->
-      <main class="chat-main">
-        <!-- Верхняя шапка активного чата -->
-        <header class="chat-header">
-          <div class="header-left">
-            <button id="openSidebarBtn" class="btn-icon mobile-only" title="Список чатов">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
-              </svg>
-            </button>
-            <button id="peerInfoBtn" class="peer-header-trigger" title="Профиль собеседника">
-              <div id="peerAvatarHeader" class="avatar-circle">С</div>
-              <div class="peer-meta">
-                <div class="peer-title-row">
-                  <span id="peerNameHeader" class="peer-name">Собеседник</span>
-                  <span id="chatRoleBadge" class="role-badge hidden">Создатель</span>
-                </div>
-                <div id="chatStatusLine" class="chat-status">Локальный режим</div>
-              </div>
-            </button>
-          </div>
-
-          <div class="header-actions">
-            <button id="startAudioCallBtn" class="btn-header-pill" title="Аудиовызов 1-на-1">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
-              </svg>
-              <span>Аудиовызов</span>
-            </button>
-            <button id="openCloudBtn" class="btn-icon" title="Подключить облако">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
-              </svg>
-            </button>
-            <button id="clearCurrentChatBtn" class="btn-icon" title="Очистить текущий чат">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
-                <polyline points="3 6 5 6 21 6"></polyline>
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                <path d="M10 11v6M14 11v6"></path>
-              </svg>
-            </button>
-            <button id="toggleThemeBtn" class="btn-icon" title="Сменить тему">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="5"></circle>
-                <line x1="12" y1="1" x2="12" y2="3"></line>
-                <line x1="12" y1="21" x2="12" y2="23"></line>
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                <line x1="1" y1="12" x2="3" y2="12"></line>
-                <line x1="21" y1="12" x2="23" y2="12"></line>
-              </svg>
-            </button>
-            <button id="openSettingsBtn" class="btn-icon" title="Настройки и информация">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-              </svg>
-            </button>
-          </div>
-        </header>
-
-        <!-- Аккуратный горизонтальный баннер РСЯ (показывается после 30 дней при отсутствии подписки) -->
-        <div id="adBannerSlot" class="ad-banner-slot hidden">
-          <div class="ad-banner-content">
-            <span class="ad-tag">Реклама</span>
-            <span id="yandex_rtb_banner_text" class="ad-text">Безопасное общение без слежки • Отключите баннер за 99 ₽/мес</span>
-          </div>
-          <button id="disableAdsFromBannerBtn" class="btn-ad-remove">Убрать за 99 ₽</button>
-        </div>
-
-        <!-- Лента сообщений с фирменным фоновым паттерном -->
-        <section id="messagesContainer" class="messages-area">
-          <div id="emptyStateCard" class="empty-state-card">
-            <div class="empty-logo-wrap">
-              <svg viewBox="0 0 64 64" width="54" height="54">
-                <rect x="4" y="4" width="56" height="56" rx="16" fill="#f4f5f7" stroke="#d1d5db" stroke-width="2"></rect>
-                <circle cx="32" cy="32" r="14" fill="none" stroke="#18181b" stroke-width="3.2"></circle>
-                <path d="M26 26h12M32 26v13" stroke="#18181b" stroke-width="3.2" stroke-linecap="round"></path>
-              </svg>
-            </div>
-            <h2>TokenChat</h2>
-            <p>Пишите заметки локально или нажмите на иконку облака вверху, чтобы подключить собеседника.</p>
-          </div>
-          <div id="messagesList" class="messages-list"></div>
-        </section>
-
-        <!-- Нижняя панель ввода -->
-        <footer class="composer-bar">
-          <label class="btn-icon attach-btn" title="Прикрепить фото (EXIF удаляется автоматически)">
-            <input type="file" id="photoInput" accept="image/*" hidden />
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-              <circle cx="8.5" cy="8.5" r="1.5"></circle>
-              <polyline points="21 15 16 10 5 21"></polyline>
-            </svg>
-          </label>
-          <textarea id="messageInput" rows="1" placeholder="Сообщение..."></textarea>
-          <button id="sendMessageBtn" class="btn-send-summer" title="Отправить">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
-              <line x1="22" y1="2" x2="11" y2="13"></line>
-              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-            </svg>
-          </button>
-        </footer>
-      </main>
-    </div>
-  </div>
-
-  <!-- Модальное окно «Подключить облако» -->
-  <div id="cloudModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>Подключить облако</h3>
-        <button class="btn-icon modal-close" data-close="cloudModal">✕</button>
-      </div>
-      <div class="guide-box">
-        <strong>Как подключить:</strong>
-        <ol class="compact-steps">
-          <li><strong>Первый вход (1 мин):</strong> введите только <em>Токен</em> (срок <strong>Бессрочно / No expiration</strong>, право <code>gist</code>), чтобы отправить код в чат.</li>
-          <li><strong>Постоянный чат:</strong> введите <em>Токен</em> и <em>Секретный код</em>, нажмите <strong>«Подключить»</strong>.</li>
-          <li><strong>Пригласить друга:</strong> после подключения ниже появится кнопка <strong>«Скопировать ссылку»</strong> для входа в 1 клик.</li>
-        </ol>
-      </div>
-      <div class="form-group">
-        <label for="tokenInput">Токен доступа (GitHub Token)</label>
-        <input type="password" id="tokenInput" autocomplete="off" placeholder="Введите токен..." />
-      </div>
-      <div class="form-group">
-        <label for="secretCodeInput">Секретный код чата</label>
-        <input type="text" id="secretCodeInput" autocomplete="off" placeholder="Введите или придумайте код..." />
-      </div>
-      <button id="connectCloudBtn" class="btn-primary full-width">Подключить</button>
-
-      <!-- Блок приглашения и отключения (появляется после успешного подключения) -->
-      <div id="connectedActionsBlock" class="connected-actions hidden">
-        <button id="copyInviteLinkBtn" class="btn-secondary full-width">Скопировать ссылку-приглашение</button>
-        <div id="clipboardCountdown" class="helper-hint hidden">Ссылка скопирована. Буфер обмена очистится через 60 сек.</div>
-        <button id="disconnectCloudBtn" class="btn-danger-outline full-width">Отключить облако в этом чате</button>
-      </div>
-
-      <div id="buildStatusCloud" class="build-status-authentic">Подлинный TokenChat • Оригинальная сборка</div>
-    </div>
-  </div>
-
-  <!-- Модальное окно «Мой профиль» (настройки создателя/владельца устройства) -->
-  <div id="myProfileModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>Мой профиль</h3>
-        <button class="btn-icon modal-close" data-close="myProfileModal">✕</button>
-      </div>
-      <p class="modal-desc">Ваше имя и фото передаются собеседнику в зашифрованный канал. Собеседник настроит свои данные сам.</p>
-
-      <div class="avatar-picker-box">
-        <div id="myAvatarModalCircle" class="avatar-circle large">Я</div>
-        <label class="btn-photo-choose">
-          <input type="file" id="myAvatarFileInput" accept="image/*" hidden />
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-            <circle cx="12" cy="13" r="4"></circle>
+        <button id="sendBtn" class="send-btn" type="button" aria-label="Отправить">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
           </svg>
-          <span>Выбрать фото</span>
-        </label>
-        <button id="resetMyAvatarBtn" class="btn-text-muted" type="button">Удалить фото</button>
-      </div>
-
-      <div class="form-group">
-        <label for="myNameInput">Моё имя в чатах</label>
-        <input type="text" id="myNameInput" maxlength="28" placeholder="Введите ваше имя..." />
-      </div>
-      <button id="saveMyProfileBtn" class="btn-primary full-width">Сохранить мой профиль</button>
-    </div>
+        </button>
+      </footer>
+    </main>
   </div>
 
-  <!-- Модальное окно «Карточка собеседника» -->
-  <div id="peerProfileModal" class="modal-backdrop hidden">
+  <!-- Модальное окно: Подключить облако -->
+  <div id="cloudModal" class="modal-backdrop">
     <div class="modal-card">
-      <div class="modal-header">
-        <h3>Карточка собеседника</h3>
-        <button class="btn-icon modal-close" data-close="peerProfileModal">✕</button>
+      <div class="modal-head">
+        <h3>Подключить облако</h3>
+        <button class="icon-btn" type="button" data-close="cloudModal">✕</button>
       </div>
-      <div class="peer-card-summary">
-        <div id="peerModalAvatar" class="avatar-circle large">С</div>
-        <div>
-          <div id="peerModalDisplayName" class="peer-modal-name">Собеседник</div>
-          <div id="peerModalRoleText" class="peer-modal-role">Локальный чат</div>
-        </div>
+
+      <div class="field-group">
+        <label class="field-label" for="tokenField">Токен доступа (GitHub Token)</label>
+        <input id="tokenField" class="text-input" type="password" placeholder="Вставьте токен..." autocomplete="off" />
       </div>
-      <div class="form-group">
-        <label for="peerAliasInput">Локальная подпись чата (видна только вам)</label>
-        <input type="text" id="peerAliasInput" maxlength="28" placeholder="Например: Коллега или Семья..." />
+
+      <div class="field-group">
+        <label class="field-label" for="secretCodeField">Секретный код чата</label>
+        <input id="secretCodeField" class="text-input" type="text" placeholder="Введите придуманный код..." autocomplete="off" />
       </div>
-      <button id="savePeerAliasBtn" class="btn-primary full-width">Сохранить подпись</button>
+
+      <div class="btn-row">
+        <button id="connectCloudSubmitBtn" class="primary-btn" type="button">Подключить</button>
+        <button id="disconnectCloudBtn" class="secondary-btn danger" type="button" style="display:none;">Отключить облако</button>
+      </div>
+
+      <div class="hint-box">
+        <strong>Как подключить:</strong><br/>
+        1. Первый вход (1 мин): введите только <strong>Токен</strong>, придумайте слово-код и отправьте его собеседнику в чате — затем оба введите это слово в поле «Секретный код» и нажмите «Подключить».
+      </div>
+
+      <div class="genuine-badge">Подлинный TokenChat • Оригинальная сборка</div>
     </div>
   </div>
 
-  <!-- Модальное окно «Настройки и информация» -->
-  <div id="settingsModal" class="modal-backdrop hidden">
-    <div class="modal-card modal-wide">
-      <div class="modal-header">
-        <h3>Настройки и информация</h3>
-        <button class="btn-icon modal-close" data-close="settingsModal">✕</button>
+  <!-- Модальное окно: Мой профиль -->
+  <div id="profileModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Мой профиль</h3>
+        <button class="icon-btn" type="button" data-close="profileModal">✕</button>
       </div>
 
-      <!-- Блок подписки 99 ₽/мес через Robokassa -->
-      <div class="settings-section-box">
-        <div class="settings-box-title">Подписка и реклама</div>
-        <div id="subscriptionStatusText" class="sub-status-line">Пробный период без рекламы: осталось 30 дн.</div>
-        <div class="sub-actions-row">
-          <a id="robokassaPayLink" href="https://auth.robokassa.ru/Merchant/Index.aspx" target="_blank" rel="noopener noreferrer" class="btn-primary">Оплатить 99 ₽/мес (Robokassa • СБП)</a>
+      <div class="avatar-picker-wrap">
+        <div id="profileAvatarPreview" class="avatar-preview-circle">
+          <span id="profileAvatarLetter">Я</span>
+          <span class="avatar-cam-tag">Фото</span>
         </div>
-        <div class="promo-activate-row">
-          <input type="text" id="subCodeInput" placeholder="Код подписки после оплаты..." />
-          <button id="activateSubBtn" class="btn-secondary">Активировать</button>
+        <input id="profileAvatarInput" type="file" accept="image/*" style="display:none;" />
+        <div class="btn-row" style="margin-top:0;">
+          <button id="chooseAvatarBtn" class="secondary-btn" type="button">Выбрать фото</button>
+          <button id="resetAvatarBtn" class="secondary-btn" type="button">Сбросить</button>
         </div>
       </div>
 
-      <!-- Блок резервного копирования -->
-      <div class="settings-section-box">
-        <div class="settings-box-title">Резервная копия чатов</div>
-        <div class="backup-buttons-row">
-          <button id="exportBackupBtn" class="btn-secondary">Сохранить резервную копию</button>
-          <label class="btn-secondary file-label-btn">
-            <input type="file" id="importBackupInput" accept=".tcbackup,.json" hidden />
-            <span>Восстановить из копии</span>
-          </label>
-        </div>
-        <div id="backupFeedbackBox" class="backup-feedback hidden"></div>
+      <div class="field-group">
+        <label class="field-label" for="myNameInput">Ваше имя в чатах</label>
+        <input id="myNameInput" class="text-input" type="text" placeholder="Введите ваше имя..." maxlength="32" />
       </div>
 
-      <!-- Полное Пользовательское соглашение и статус оригинала -->
-      <div class="settings-section-box">
-        <div class="settings-box-title">Пользовательское соглашение</div>
-        <div class="terms-scroll-box compact-terms">
-          <p><strong>1. Клиентское шифрование:</strong> TokenChat шифрует переписку локально (AES-256-GCM). Разработчик не хранит сообщения и не имеет доступа к ключам.</p>
-          <p><strong>2. Личное облако:</strong> При синхронизации данные сохраняются только в приватный GitHub Gist самого пользователя.</p>
-          <p><strong>3. Правила использования:</strong> Запрещены угрозы, мошенничество, спам и противоправный контент. При фиксации нарушения локальный фильтр безопасности блокирует доступ навсегда без возврата средств.</p>
-          <p><strong>4. Служба поддержки:</strong> По вопросам работы приложения и подписки обращайтесь на email: <strong>support@tokenchat.ru</strong>.</p>
-        </div>
-        <div class="support-and-origin">
-          <div>Поддержка: <strong>support@tokenchat.ru</strong></div>
-          <div id="buildStatusSettings" class="build-status-authentic">Подлинный TokenChat • Оригинальная сборка</div>
-        </div>
+      <div class="btn-row">
+        <button id="saveProfileBtn" class="primary-btn" type="button">Сохранить</button>
       </div>
     </div>
   </div>
 
-  <!-- Компактное всплывающее уведомление (Toast) -->
-  <div id="toastNotice" class="toast-notice hidden"></div>
+  <!-- Модальное окно: Настройки и информация -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>TokenChat • Настройки</h3>
+        <button class="icon-btn" type="button" data-close="settingsModal">✕</button>
+      </div>
 
-  <script src="app.js"></script>
+      <div class="hint-box" style="margin-top:0;margin-bottom:12px;">
+        <div id="subStatusText" style="font-weight:600;color:var(--text-main);">Статус рекламы: Бесплатный период (30 дней без рекламы)</div>
+      </div>
+
+      <div class="btn-row" style="margin-top:0;">
+        <button id="openPayModalBtn" class="primary-btn" type="button">Убрать рекламу — 99 ₽/мес (Robokassa)</button>
+      </div>
+
+      <div class="btn-row">
+        <button id="exportBackupBtn" class="secondary-btn" type="button" style="flex:1;">Сохранить копию</button>
+        <button id="importBackupBtn" class="secondary-btn" type="button" style="flex:1;">Восстановить</button>
+        <input id="backupFileInput" type="file" accept=".tcbackup,.json" style="display:none;" />
+      </div>
+
+      <div class="btn-row">
+        <button id="openAgreementBtn" class="secondary-btn" type="button" style="flex:1;">Пользовательское соглашение</button>
+      </div>
+
+      <div class="hint-box">
+        Почта для связи: <strong>support@tokenchat.ru</strong>
+      </div>
+
+      <div class="genuine-badge">Подлинный TokenChat • Оригинальная сборка</div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Оплата 99 ₽ -->
+  <div id="payModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Отключить рекламу</h3>
+        <button class="icon-btn" type="button" data-close="payModal">✕</button>
+      </div>
+
+      <p style="font-size:13px;line-height:1.5;color:var(--text-muted);margin-bottom:12px;">
+        Первый месяц использования <strong>TokenChat</strong> полностью бесплатен и без рекламы. Далее отображается компактный баннер.<br/><br/>
+        Отключение рекламы на 30 дней — <strong>99 ₽</strong> через защищённый шлюз <strong>Robokassa</strong> (СБП, карты РФ и зарубежные карты, автоматический чек).
+      </p>
+
+      <div class="btn-row">
+        <button id="goRobokassaBtn" class="primary-btn" type="button">Перейти к оплате 99 ₽ (Robokassa)</button>
+      </div>
+
+      <div class="field-group" style="margin-top:14px;">
+        <label class="field-label" for="promoCodeInput">Код активации после оплаты</label>
+        <input id="promoCodeInput" class="text-input" type="text" placeholder="Введите код активации..." />
+      </div>
+      <div class="btn-row">
+        <button id="activatePromoBtn" class="secondary-btn" type="button" style="flex:1;">Активировать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Пользовательское соглашение -->
+  <div id="agreementModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Пользовательское соглашение TokenChat</h3>
+      </div>
+      <div class="agreement-text">
+        <p>1. <strong>TokenChat</strong> является локальным клиентским программным обеспечением для шифрования сообщений (AES-256-GCM). Разработчик не имеет доступа к ключам, не хранит переписку на собственных серверах и не является оператором связи.</p>
+        <p>2. Пользователь самостоятельно отвечает за сохранность своего токена доступа, секретного кода и за содержание передаваемой информации.</p>
+        <p>3. Запрещается использовать <strong>TokenChat</strong> для мошенничества, вымогательства, угроз жизни и здоровью, распространения запрещённых веществ, оружия, экстремизма и любых противоправных действий.</p>
+        <p>4. При выявлении попытки отправки запрещённого контента локальный фильтр безопасности автоматически блокирует работу приложения на устройстве нарушителя без возврата оплаченного периода.</p>
+        <p>5. Контактный email поддержки: <strong>support@tokenchat.ru</strong>.</p>
+      </div>
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer;margin-bottom:14px;">
+        <input id="agreeCheckbox" type="checkbox" style="margin-top:3px;" />
+        <span>Я принимаю условия Пользовательского соглашения и обязуюсь использовать TokenChat исключительно в законных целях.</span>
+      </label>
+      <button id="acceptAgreementBtn" class="primary-btn" type="button" style="width:100%;">Продолжить</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Полноэкранный предпросмотр фото -->
+  <div id="photoLightboxModal" class="modal-backdrop">
+    <div class="lightbox-card">
+      <img id="lightboxImg" class="lightbox-img" src="" alt="Предпросмотр фото" />
+      <div class="btn-row" style="width:100%;justify-content:center;margin-top:0;">
+        <button id="lightboxDownloadBtn" class="primary-btn" type="button">Скачать</button>
+        <button id="lightboxDeleteBtn" class="secondary-btn danger" type="button">Удалить</button>
+        <button class="secondary-btn" type="button" data-close="photoLightboxModal">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Уведомление / Подтверждение -->
+  <div id="infoModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="infoModalTitle">Сообщение</h3>
+        <button class="icon-btn" type="button" data-close="infoModal">✕</button>
+      </div>
+      <p id="infoModalText" style="font-size:13.5px;line-height:1.55;color:var(--text-main);"></p>
+      <div id="infoModalBtns" class="btn-row"></div>
+    </div>
+  </div>
+
+  <audio id="remoteAudio" autoplay playsinline></audio>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'tokenchat_vault_v3';
+      const LOCKOUT_KEY = 'tokenchat_security_lockout';
+      const OFFICIAL_REPO_RAW = ''; // Укажите ссылку на raw/index.html вашего GitHub при публикации
+
+      const STOP_PATTERNS = [
+        /убью\s+тебя/i, /взорвать/i, /теракт/i, /закладк[ауи]/i, /мефедрон/i, /героин/i,
+        /купить\s+оружие/i, /переведи\s+деньги\s+или/i, /шантаж/i, /детск\w+\s+порн/i
+      ];
+
+      let state = {
+        agreed: false,
+        dark: false,
+        firstLaunchTs: Date.now(),
+        adFreeUntil: 0,
+        deviceId: 'dev_' + Math.random().toString(36).slice(2, 10),
+        myProfile: { name: 'Я', avatar: '' },
+        activeChatId: 'local_default',
+        chats: [
+          {
+            id: 'local_default',
+            title: 'Локальный чат',
+            isCloud: false,
+            role: 'creator',
+            token: '',
+            secretCode: '',
+            gistId: '',
+            etag: '',
+            peerProfile: { name: '', avatar: '' },
+            participants: [],
+            messages: []
+          }
+        ]
+      };
+
+      let pendingAvatarData = '';
+      let lightboxMsgId = null;
+      let pollTimer = null;
+      let idleCycles = 0;
+
+      // WebRTC переменные
+      let peerConnection = null;
+      let localStream = null;
+      let micMuted = false;
+
+      const $ = (id) => document.getElementById(id);
+
+      function getActiveChat() {
+        return state.chats.find(c => c.id === state.activeChatId) || state.chats[0];
+      }
+
+      function initBrandGraphics() {
+        const logoSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 36 36" fill="none"><rect x="2" y="2" width="32" height="32" rx="9" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/><circle cx="18" cy="18" r="9.5" stroke="#0f172a" stroke-width="2.2"/><path d="M13.5 14H22.5M18 14V23.5" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+        $('dynamicFavicon').href = 'data:image/svg+xml;utf8,' + encodeURIComponent(logoSvg);
+
+        const strokeColor = state.dark ? '%23ffffff' : '%230f172a';
+        const patternSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" fill="none"><rect x="22" y="24" width="26" height="26" rx="7" stroke="${strokeColor}" stroke-width="1.6"/><circle cx="35" cy="37" r="7.5" stroke="${strokeColor}" stroke-width="1.4"/><path d="M31.5 34H38.5M35 34V41" stroke="${strokeColor}" stroke-width="1.6" stroke-linecap="round"/><rect x="135" y="34" width="18" height="14" rx="3" stroke="${strokeColor}" stroke-width="1.5"/><path d="M139 34V29a5 5 0 0 1 10 0v5" stroke="${strokeColor}" stroke-width="1.5"/><path d="M62 142h-16a11 11 0 1 1 10.5-14h2.8a7 7 0 1 1 2.7 14Z" stroke="${strokeColor}" stroke-width="1.5"/><circle cx="155" cy="148" r="6" stroke="${strokeColor}" stroke-width="1.5"/><path d="M160 152l11 11M167 159l3-3" stroke="${strokeColor}" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+        document.body.style.setProperty('--bg-pattern-url', `url("data:image/svg+xml;utf8,${patternSvg}")`);
+      }
+
+      /* Шифрование локального хранилища */
+      async function getLocalCryptoKey() {
+        const enc = new TextEncoder();
+        const baseKey = await crypto.subtle.importKey(
+          'raw',
+          enc.encode('TokenChat_Local_Device_Key_2026'),
+          { name: 'PBKDF2' },
+          false,
+          ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: enc.encode('tc_salt_local'), iterations: 10000, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      async function saveState() {
+        try {
+          const key = await getLocalCryptoKey();
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const encoded = new TextEncoder().encode(JSON.stringify(state));
+          const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+          const payload = {
+            iv: Array.from(iv),
+            data: Array.from(new Uint8Array(cipher))
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {
+          localStorage.setItem(STORAGE_KEY + '_plain', JSON.stringify(state));
+        }
+      }
+
+      async function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.iv && parsed.data) {
+              const key = await getLocalCryptoKey();
+              const plainBuf = await crypto.subtle.decrypt(
+                { name: 'AES-GCM', iv: new Uint8Array(parsed.iv) },
+                key,
+                new Uint8Array(parsed.data)
+              );
+              const restored = JSON.parse(new TextDecoder().decode(plainBuf));
+              state = Object.assign(state, restored);
+              return;
+            }
+          }
+          const fallback = localStorage.getItem(STORAGE_KEY + '_plain');
+          if (fallback) state = Object.assign(state, JSON.parse(fallback));
+        } catch (e) {}
+      }
+
+      /* Проверка подлинности сборки */
+      async function verifyAssemblyIntegrity() {
+        if (!OFFICIAL_REPO_RAW) return;
+        try {
+          const res = await fetch(OFFICIAL_REPO_RAW, { cache: 'no-store' });
+          if (!res.ok) return;
+          const remoteText = await res.text();
+          const localText = document.documentElement.outerHTML;
+          if (remoteText.length > 500 && Math.abs(remoteText.length - localText.length) > 120) {
+            $('integrityBanner').classList.add('active');
+            $('appShell').classList.add('with-banner');
+          }
+        } catch (e) {}
+      }
+
+      /* Умный фильтр безопасности */
+      function checkSafetyViolation(text) {
+        if (!text) return false;
+        return STOP_PATTERNS.some(rx => rx.test(text));
+      }
+
+      function triggerSecurityLockout() {
+        localStorage.setItem(LOCKOUT_KEY, '1');
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(STORAGE_KEY + '_plain');
+        $('lockoutScreen').classList.add('active');
+      }
+
+      /* Модальные окна */
+      function openModal(id) { $(id).classList.add('open'); }
+      function closeModal(id) { $(id).classList.remove('open'); }
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+      });
+
+      function showInfo(title, text, buttons = [{ text: 'Понятно', primary: true }]) {
+        $('infoModalTitle').textContent = title;
+        $('infoModalText').textContent = text;
+        const wrap = $('infoModalBtns');
+        wrap.innerHTML = '';
+        buttons.forEach(b => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = b.primary ? 'primary-btn' : (b.danger ? 'secondary-btn danger' : 'secondary-btn');
+          btn.textContent = b.text;
+          btn.onclick = () => {
+            closeModal('infoModal');
+            if (b.onClick) b.onClick();
+          };
+          wrap.appendChild(btn);
+        });
+        openModal('infoModal');
+      }
+
+      /* Рендер интерфейса */
+      function renderAvatar(el, profile, fallbackLetter) {
+        if (profile && profile.avatar) {
+          el.innerHTML = `<img src="${profile.avatar}" alt="" />`;
+        } else {
+          const ch = (profile && profile.name ? profile.name.trim()[0] : fallbackLetter || 'Л').toUpperCase();
+          el.textContent = ch;
+        }
+      }
+
+      function renderSidebar() {
+        renderAvatar($('myAvatarSmall'), state.myProfile, 'Я');
+        $('myNameSmall').textContent = state.myProfile.name || 'Я';
+
+        const list = $('chatList');
+        list.innerHTML = '';
+
+        state.chats.forEach(chat => {
+          const item = document.createElement('div');
+          item.className = 'chat-item' + (chat.id === state.activeChatId ? ' active' : '');
+
+          const displayTitle = chat.isCloud
+            ? (chat.peerProfile && chat.peerProfile.name ? chat.peerProfile.name : (chat.secretCode ? `Чат • ${chat.secretCode}` : 'Временный чат (1 мин)'))
+            : 'Локальный чат';
+
+          const av = document.createElement('div');
+          av.className = 'avatar';
+          renderAvatar(av, chat.peerProfile, displayTitle[0]);
+
+          const info = document.createElement('div');
+          info.className = 'chat-item-info';
+
+          const top = document.createElement('div');
+          top.className = 'chat-item-top';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'chat-item-title';
+          titleEl.textContent = displayTitle;
+          top.appendChild(titleEl);
+
+          if (chat.isCloud) {
+            const badge = document.createElement('span');
+            badge.className = 'role-badge';
+            badge.textContent = chat.role === 'guest' ? 'Гость' : 'Создатель';
+            top.appendChild(badge);
+          }
+
+          const sub = document.createElement('div');
+          sub.className = 'chat-item-sub';
+          sub.textContent = chat.isCloud
+            ? (chat.secretCode ? 'Облако подключено' : 'Временный канал (1 мин)')
+            : 'Локальный режим';
+
+          info.appendChild(top);
+          info.appendChild(sub);
+
+          item.appendChild(av);
+          item.appendChild(info);
+
+          if (chat.id !== 'local_default') {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'chat-del-btn';
+            del.textContent = '✕';
+            del.setAttribute('aria-label', 'Удалить чат');
+            del.onclick = (e) => {
+              e.stopPropagation();
+              showInfo('Удалить чат', 'Удалить этот чат из списка на устройстве?', [
+                { text: 'Отмена' },
+                {
+                  text: 'Удалить',
+                  danger: true,
+                  onClick: () => {
+                    state.chats = state.chats.filter(c => c.id !== chat.id);
+                    if (state.activeChatId === chat.id) state.activeChatId = state.chats[0].id;
+                    saveState();
+                    renderAll();
+                  }
+                }
+              ]);
+            };
+            item.appendChild(del);
+          }
+
+          item.onclick = () => {
+            state.activeChatId = chat.id;
+            $('sidebar').classList.remove('open');
+            saveState();
+            renderAll();
+          };
+
+          list.appendChild(item);
+        });
+      }
+
+      function renderHeader() {
+        const chat = getActiveChat();
+        const title = chat.isCloud
+          ? (chat.peerProfile && chat.peerProfile.name ? chat.peerProfile.name : (chat.secretCode ? `Чат • ${chat.secretCode}` : 'Временный канал'))
+          : 'Локальный чат';
+
+        renderAvatar($('peerAvatar'), chat.peerProfile, title[0]);
+        $('peerName').textContent = title;
+        $('peerStatus').textContent = chat.isCloud
+          ? (chat.secretCode ? 'В сети • Зашифровано' : 'Временный режим (1 мин)')
+          : 'Локальный режим';
+
+        $('cloudBtn').classList.toggle('connected', Boolean(chat.isCloud));
+      }
+
+      function renderAdStatus() {
+        const now = Date.now();
+        const freeMonthEnd = state.firstLaunchTs + 30 * 24 * 60 * 60 * 1000;
+        const activeUntil = Math.max(freeMonthEnd, state.adFreeUntil || 0);
+        const daysLeft = Math.max(0, Math.ceil((activeUntil - now) / (24 * 60 * 60 * 1000)));
+
+        if (now < activeUntil) {
+          $('adBar').classList.remove('visible');
+          $('subStatusText').textContent = `Статус рекламы: Отключена (осталось ${daysLeft} дн.)`;
+        } else {
+          $('adBar').classList.add('visible');
+          $('subStatusText').textContent = 'Статус рекламы: Активен компактный баннер (99 ₽/мес для отключения)';
+        }
+      }
+
+      function renderMessages() {
+        const chat = getActiveChat();
+        const wrap = $('messagesWrap');
+        wrap.innerHTML = '';
+
+        if (!chat.messages || chat.messages.length === 0) {
+          const card = document.createElement('div');
+          card.className = 'welcome-card';
+          card.innerHTML = `
+            <svg width="42" height="42" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="32" height="32" rx="9" stroke="currentColor" stroke-width="2.2"/>
+              <circle cx="18" cy="18" r="9.5" stroke="currentColor" stroke-width="2"/>
+              <path d="M13.5 14H22.5M18 14V23.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <h2>TokenChat</h2>
+            <p>Пишите локально прямо сейчас или нажмите на иконку облака вверху для синхронизации.</p>
+          `;
+          wrap.appendChild(card);
+          return;
+        }
+
+        chat.messages.forEach(msg => {
+          const isOut = msg.senderId === state.deviceId;
+          const row = document.createElement('div');
+          row.className = 'msg-row ' + (isOut ? 'out' : 'in');
+
+          const bubble = document.createElement('div');
+          bubble.className = 'msg-bubble';
+
+          if (msg.type === 'photo') {
+            if (msg.deletedAfterDownload) {
+              const note = document.createElement('div');
+              note.className = 'photo-deleted-note';
+              note.textContent = 'Фото удалено после скачивания';
+              bubble.appendChild(note);
+            } else {
+              const pBox = document.createElement('div');
+              pBox.className = 'msg-photo-box';
+
+              const img = document.createElement('img');
+              img.className = 'msg-photo-img';
+              img.src = msg.photoData;
+              img.alt = 'Фото';
+              img.onclick = () => openPhotoLightbox(msg.id);
+
+              const acts = document.createElement('div');
+              acts.className = 'msg-photo-actions';
+
+              const dlBtn = document.createElement('button');
+              dlBtn.type = 'button';
+              dlBtn.className = 'photo-action-btn';
+              dlBtn.textContent = 'Скачать';
+              dlBtn.onclick = () => downloadAndAutoDeletePhoto(msg.id);
+
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'photo-action-btn del';
+              delBtn.textContent = 'Удалить';
+              delBtn.onclick = () => removePhotoMessage(msg.id, false);
+
+              acts.appendChild(dlBtn);
+              acts.appendChild(delBtn);
+              pBox.appendChild(img);
+              pBox.appendChild(acts);
+              bubble.appendChild(pBox);
+            }
+          } else {
+            bubble.textContent = msg.text;
+          }
+
+          const meta = document.createElement('div');
+          meta.className = 'msg-meta';
+          const senderLabel = isOut ? (state.myProfile.name || 'Я') : (msg.senderName || 'Собеседник');
+          meta.textContent = `${senderLabel} • ${msg.time || ''}`;
+
+          row.appendChild(bubble);
+          row.appendChild(meta);
+          wrap.appendChild(row);
+        });
+
+        wrap.scrollTop = wrap.scrollHeight;
+      }
+
+      function renderAll() {
+        document.body.classList.toggle('dark', Boolean(state.dark));
+        $('themeBtn').textContent = state.dark ? '☾' : '☀';
+        initBrandGraphics();
+        renderSidebar();
+        renderHeader();
+        renderAdStatus();
+        renderMessages();
+      }
+
+      /* Отправка текста */
+      async function sendTextMessage() {
+        const input = $('messageInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        if (checkSafetyViolation(text)) {
+          triggerSecurityLockout();
+          return;
+        }
+
+        const chat = getActiveChat();
+        const nowStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        chat.messages.push({
+          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: 'text',
+          text,
+          senderId: state.deviceId,
+          senderName: state.myProfile.name || 'Я',
+          time: nowStr
+        });
+
+        input.value = '';
+        await saveState();
+        renderMessages();
+        if (chat.isCloud) pushChatToCloud(chat);
+      }
+
+      /* Очистка метаданных EXIF и сжатие фото */
+      function sanitizeImageFile(file, maxSide = 1280) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxSide || h > maxSide) {
+                if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+                else { w = Math.round((w * maxSide) / h); h = maxSide; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/webp', 0.86));
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handlePhotoUpload(file) {
+        if (!file) return;
+        const cleanDataUrl = await sanitizeImageFile(file, 1280);
+        const chat = getActiveChat();
+        const nowStr = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+        chat.messages.push({
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          type: 'photo',
+          photoData: cleanDataUrl,
+          deletedAfterDownload: false,
+          senderId: state.deviceId,
+          senderName: state.myProfile.name || 'Я',
+          time: nowStr
+        });
+
+        await saveState();
+        renderMessages();
+        if (chat.isCloud) pushChatToCloud(chat);
+      }
+
+      function openPhotoLightbox(msgId) {
+        const chat = getActiveChat();
+        const msg = chat.messages.find(m => m.id === msgId);
+        if (!msg || !msg.photoData || msg.deletedAfterDownload) return;
+        lightboxMsgId = msgId;
+        $('lightboxImg').src = msg.photoData;
+        openModal('photoLightboxModal');
+      }
+
+      async function downloadAndAutoDeletePhoto(msgId) {
+        const chat = getActiveChat();
+        const msg = chat.messages.find(m => m.id === msgId);
+        if (!msg || !msg.photoData) return;
+
+        const a = document.createElement('a');
+        a.href = msg.photoData;
+        a.download = `TokenChat_${Date.now()}.webp`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        await removePhotoMessage(msgId, true);
+      }
+
+      async function removePhotoMessage(msgId, afterDownload) {
+        const chat = getActiveChat();
+        const idx = chat.messages.findIndex(m => m.id === msgId);
+        if (idx === -1) return;
+
+        if (afterDownload) {
+          chat.messages[idx].photoData = '';
+          chat.messages[idx].deletedAfterDownload = true;
+        } else {
+          chat.messages.splice(idx, 1);
+        }
+
+        if (lightboxMsgId === msgId) {
+          lightboxMsgId = null;
+          closeModal('photoLightboxModal');
+        }
+
+        await saveState();
+        renderMessages();
+        if (chat.isCloud) pushChatToCloud(chat);
+      }
+
+      /* Криптография AES-256-GCM для облака */
+      async function sha256Hex(str) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      async function deriveCloudKey(secret) {
+        const enc = new TextEncoder();
+        const base = await crypto.subtle.importKey('raw', enc.encode(secret || 'tokenchat_1min_temp'), { name: 'PBKDF2' }, false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: enc.encode('tokenchat_cloud_v3'), iterations: 60000, hash: 'SHA-256' },
+          base,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      async function encryptCloudPayload(obj, secret) {
+        const key = await deriveCloudKey(secret);
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+        const combined = new Uint8Array(iv.length + cipher.byteLength);
+        combined.set(iv, 0);
+        combined.set(new Uint8Array(cipher), iv.length);
+        let bin = '';
+        combined.forEach(b => bin += String.fromCharCode(b));
+        return btoa(bin);
+      }
+
+      async function decryptCloudPayload(b64, secret) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const iv = bytes.slice(0, 12);
+        const data = bytes.slice(12);
+        const key = await deriveCloudKey(secret);
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+        return JSON.parse(new TextDecoder().decode(plain));
+      }
+
+      /* Синхронизация с GitHub Gist + защита строго 2 участников */
+      async function getVaultFilename(secretCode) {
+        if (!secretCode) return 'tokenchat_temp_1min.json';
+        const h = await sha256Hex('tc_room_' + secretCode.trim().toLowerCase());
+        return `tokenchat_vault_${h.slice(0, 16)}.json`;
+      }
+
+      async function connectCloudRoom(token, secretCode) {
+        const cleanToken = token.trim();
+        const cleanCode = secretCode.trim();
+        if (!cleanToken) {
+          showInfo('Введите токен', 'Укажите ваш GitHub Token для подключения облака.');
+          return;
+        }
+
+        const fileName = await getVaultFilename(cleanCode);
+        try {
+          const listRes = await fetch('https://api.github.com/gists', {
+            headers: { Authorization: `Bearer ${cleanToken}`, Accept: 'application/vnd.github+json' }
+          });
+
+          if (listRes.status === 401) {
+            showInfo('Токен недействителен', 'Срок действия токена истёк или он введён с ошибкой. Выпустите новый токен на GitHub со сроком «Бессрочно» и правом gist.');
+            return;
+          }
+          if (!listRes.ok) {
+            showInfo('Ошибка подключения', 'Не удалось связаться с GitHub. Проверьте интернет и право gist у токена.');
+            return;
+          }
+
+          const gists = await listRes.json();
+          let targetGist = gists.find(g => g.files && g.files[fileName]);
+          let role = 'creator';
+          let roomData = null;
+
+          if (targetGist) {
+            const fullRes = await fetch(`https://api.github.com/gists/${targetGist.id}`, {
+              headers: { Authorization: `Bearer ${cleanToken}`, Accept: 'application/vnd.github+json' }
+            });
+            const fullGist = await fullRes.json();
+            const rawContent = fullGist.files[fileName].content;
+
+            try {
+              roomData = await decryptCloudPayload(rawContent, cleanCode);
+            } catch (e) {
+              showInfo('Неверный код', 'Не удалось расшифровать этот канал. Проверьте правильность секретного кода.');
+              return;
+            }
+
+            // Проверка 1-минутного окна для временного режима без кода
+            if (!cleanCode && roomData.createdAt && Date.now() - roomData.createdAt > 60000) {
+              roomData.messages = [];
+              roomData.participants = [state.deviceId];
+              roomData.createdAt = Date.now();
+            }
+
+            // Жёсткая проверка: не более 2 участников в одном секретном коде
+            const participants = Array.isArray(roomData.participants) ? roomData.participants : [];
+            if (!participants.includes(state.deviceId)) {
+              if (participants.length >= 2) {
+                showInfo('Доступ закрыт', 'Этот приватный чат уже занят двумя участниками. Для нового собеседника создайте отдельный секретный код.');
+                return;
+              }
+              participants.push(state.deviceId);
+              role = 'guest';
+            } else {
+              role = participants[0] === state.deviceId ? 'creator' : 'guest';
+            }
+            roomData.participants = participants;
+          } else {
+            roomData = {
+              createdAt: Date.now(),
+              participants: [state.deviceId],
+              profiles: { [state.deviceId]: state.myProfile },
+              messages: []
+            };
+          }
+
+          roomData.profiles = roomData.profiles || {};
+          roomData.profiles[state.deviceId] = state.myProfile;
+
+          const encrypted = await encryptCloudPayload(roomData, cleanCode);
+          let gistId = targetGist ? targetGist.id : '';
+
+          if (gistId) {
+            await fetch(`https://api.github.com/gists/${gistId}`, {
+              method: 'PATCH',
+              headers: { Authorization: `Bearer ${cleanToken}`, Accept: 'application/vnd.github+json' },
+              body: JSON.stringify({ files: { [fileName]: { content: encrypted } } })
+            });
+          } else {
+            const createRes = await fetch('https://api.github.com/gists', {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${cleanToken}`, Accept: 'application/vnd.github+json' },
+              body: JSON.stringify({
+                description: 'TokenChat Encrypted Vault',
+                public: false,
+                files: { [fileName]: { content: encrypted } }
+              })
+            });
+            const created = await createRes.json();
+            gistId = created.id;
+          }
+
+          const otherId = (roomData.participants || []).find(id => id !== state.deviceId);
+          const peerProf = (otherId && roomData.profiles && roomData.profiles[otherId]) || { name: '', avatar: '' };
+
+          const chatId = cleanCode ? 'cloud_' + fileName : 'cloud_temp_1min';
+          let existing = state.chats.find(c => c.id === chatId);
+          if (!existing) {
+            existing = {
+              id: chatId,
+              title: cleanCode || 'Временный чат',
+              isCloud: true,
+              role,
+              token: cleanToken,
+              secretCode: cleanCode,
+              gistId,
+              etag: '',
+              peerProfile: peerProf,
+              participants: roomData.participants,
+              messages: roomData.messages || []
+            };
+            state.chats.push(existing);
+          } else {
+            existing.isCloud = true;
+            existing.role = role;
+            existing.token = cleanToken;
+            existing.secretCode = cleanCode;
+            existing.gistId = gistId;
+            existing.peerProfile = peerProf;
+            existing.messages = roomData.messages || [];
+          }
+
+          state.activeChatId = existing.id;
+          await saveState();
+          closeModal('cloudModal');
+          renderAll();
+          startSmartPolling();
+        } catch (err) {
+          showInfo('Ошибка сети', 'Не удалось выполнить подключение к облаку.');
+        }
+      }
+
+      async function pushChatToCloud(chat) {
+        if (!chat || !chat.isCloud || !chat.token || !chat.gistId) return;
+        try {
+          const fileName = await getVaultFilename(chat.secretCode);
+          const getRes = await fetch(`https://api.github.com/gists/${chat.gistId}`, {
+            headers: { Authorization: `Bearer ${chat.token}`, Accept: 'application/vnd.github+json' }
+          });
+          if (!getRes.ok) return;
+          const gist = await getRes.json();
+          let roomData = { createdAt: Date.now(), participants: [state.deviceId], profiles: {}, messages: [] };
+          if (gist.files && gist.files[fileName]) {
+            roomData = await decryptCloudPayload(gist.files[fileName].content, chat.secretCode);
+          }
+
+          roomData.profiles = roomData.profiles || {};
+          roomData.profiles[state.deviceId] = state.myProfile;
+          roomData.messages = chat.messages;
+
+          const encrypted = await encryptCloudPayload(roomData, chat.secretCode);
+          await fetch(`https://api.github.com/gists/${chat.gistId}`, {
+            method: 'PATCH',
+            headers: { Authorization: `Bearer ${chat.token}`, Accept: 'application/vnd.github+json' },
+            body: JSON.stringify({ files: { [fileName]: { content: encrypted } } })
+          });
+          idleCycles = 0;
+        } catch (e) {}
+      }
+
+      async function pullActiveChatFromCloud() {
+        if (!navigator.onLine) return;
+        const chat = getActiveChat();
+        if (!chat || !chat.isCloud || !chat.token || !chat.gistId) return;
+
+        try {
+          const headers = { Authorization: `Bearer ${chat.token}`, Accept: 'application/vnd.github+json' };
+          if (chat.etag) headers['If-None-Match'] = chat.etag;
+
+          const res = await fetch(`https://api.github.com/gists/${chat.gistId}`, { headers });
+          if (res.status === 304) {
+            idleCycles++;
+            return;
+          }
+          if (!res.ok) return;
+
+          const newEtag = res.headers.get('ETag');
+          if (newEtag) chat.etag = newEtag;
+
+          const gist = await res.json();
+          const fileName = await getVaultFilename(chat.secretCode);
+          if (!gist.files || !gist.files[fileName]) return;
+
+          const roomData = await decryptCloudPayload(gist.files[fileName].content, chat.secretCode);
+
+          if (!chat.secretCode && roomData.createdAt && Date.now() - roomData.createdAt > 60000) {
+            chat.messages = [];
+            await saveState();
+            renderMessages();
+            return;
+          }
+
+          const otherId = (roomData.participants || []).find(id => id !== state.deviceId);
+          if (otherId && roomData.profiles && roomData.profiles[otherId]) {
+            chat.peerProfile = roomData.profiles[otherId];
+          }
+
+          if (JSON.stringify(chat.messages) !== JSON.stringify(roomData.messages || [])) {
+            chat.messages = roomData.messages || [];
+            idleCycles = 0;
+            await saveState();
+            renderAll();
+          } else {
+            idleCycles++;
+          }
+        } catch (e) {}
+      }
+
+      function startSmartPolling() {
+        if (pollTimer) clearTimeout(pollTimer);
+        const loop = async () => {
+          await pullActiveChatFromCloud();
+          const delay = idleCycles < 4 ? 3000 : (idleCycles < 12 ? 10000 : 25000);
+          pollTimer = setTimeout(loop, delay);
+        };
+        pollTimer = setTimeout(loop, 3000);
+      }
+
+      /* Аудиовызов (WebRTC) */
+      async function startAudioCall() {
+        const chat = getActiveChat();
+        if (!chat.isCloud) {
+          showInfo('Требуется облако', 'Подключите облако вверху, чтобы совершить аудиовызов собеседнику.');
+          return;
+        }
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          peerConnection = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+          localStream.getTracks().forEach(t => peerConnection.addTrack(t, localStream));
+          peerConnection.ontrack = (e) => { $('remoteAudio').srcObject = e.streams[0]; };
+
+          $('callStatusText').textContent = 'Идёт аудиовызов...';
+          $('answerCallBtn').style.display = 'none';
+          $('callBar').classList.add('active');
+        } catch (e) {
+          showInfo('Нет доступа к микрофону', 'Разрешите доступ к микрофону в настройках браузера для аудиовызова.');
+        }
+      }
+
+      function endAudioCall() {
+        if (localStream) {
+          localStream.getTracks().forEach(t => t.stop());
+          localStream = null;
+        }
+        if (peerConnection) {
+          peerConnection.close();
+          peerConnection = null;
+        }
+        $('callBar').classList.remove('active');
+      }
+
+      /* Привязка событий интерфейса */
+      $('openSidebarBtn').onclick = () => $('sidebar').classList.add('open');
+      $('closeSidebarBtn').onclick = () => $('sidebar').classList.remove('open');
+
+      $('sendBtn').onclick = sendTextMessage;
+      $('messageInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendTextMessage();
+        }
+      });
+
+      $('attachPhotoBtn').onclick = () => $('photoInput').click();
+      $('photoInput').onchange = (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handlePhotoUpload(e.target.files[0]);
+          e.target.value = '';
+        }
+      };
+
+      $('lightboxDownloadBtn').onclick = () => {
+        if (lightboxMsgId) downloadAndAutoDeletePhoto(lightboxMsgId);
+      };
+      $('lightboxDeleteBtn').onclick = () => {
+        if (lightboxMsgId) removePhotoMessage(lightboxMsgId, false);
+      };
+
+      $('cloudBtn').onclick = () => {
+        const chat = getActiveChat();
+        $('tokenField').value = '';
+        $('secretCodeField').value = '';
+        $('disconnectCloudBtn').style.display = chat.isCloud ? 'inline-block' : 'none';
+        openModal('cloudModal');
+      };
+
+      $('connectCloudSubmitBtn').onclick = () => {
+        connectCloudRoom($('tokenField').value, $('secretCodeField').value);
+      };
+
+      $('disconnectCloudBtn').onclick = async () => {
+        const chat = getActiveChat();
+        chat.isCloud = false;
+        chat.token = '';
+        chat.gistId = '';
+        await saveState();
+        closeModal('cloudModal');
+        renderAll();
+      };
+
+      $('clearChatTopBtn').onclick = () => {
+        showInfo('Очистить текущий чат', 'Удалить все сообщения в этом чате?', [
+          { text: 'Отмена' },
+          {
+            text: 'Очистить',
+            danger: true,
+            onClick: async () => {
+              const chat = getActiveChat();
+              chat.messages = [];
+              await saveState();
+              renderMessages();
+              if (chat.isCloud) pushChatToCloud(chat);
+            }
+          }
+        ]);
+      };
+
+      $('themeBtn').onclick = async () => {
+        state.dark = !state.dark;
+        await saveState();
+        renderAll();
+      };
+
+      /* Мой профиль */
+      $('myProfileTrigger').onclick = () => {
+        pendingAvatarData = state.myProfile.avatar || '';
+        $('myNameInput').value = state.myProfile.name || 'Я';
+        const prev = $('profileAvatarPreview');
+        if (pendingAvatarData) {
+          prev.innerHTML = `<img src="${pendingAvatarData}" alt="" /><span class="avatar-cam-tag">Фото</span>`;
+        } else {
+          prev.innerHTML = `<span>${($('myNameInput').value[0] || 'Я').toUpperCase()}</span><span class="avatar-cam-tag">Фото</span>`;
+        }
+        openModal('profileModal');
+      };
+
+      $('profileAvatarPreview').onclick = () => $('profileAvatarInput').click();
+      $('chooseAvatarBtn').onclick = () => $('profileAvatarInput').click();
+
+      $('profileAvatarInput').onchange = async (e) => {
+        if (e.target.files && e.target.files[0]) {
+          pendingAvatarData = await sanitizeImageFile(e.target.files[0], 160);
+          $('profileAvatarPreview').innerHTML = `<img src="${pendingAvatarData}" alt="" /><span class="avatar-cam-tag">Фото</span>`;
+          e.target.value = '';
+        }
+      };
+
+      $('resetAvatarBtn').onclick = () => {
+        pendingAvatarData = '';
+        $('profileAvatarPreview').innerHTML = `<span>${($('myNameInput').value[0] || 'Я').toUpperCase()}</span><span class="avatar-cam-tag">Фото</span>`;
+      };
+
+      $('saveProfileBtn').onclick = async () => {
+        const newName = $('myNameInput').value.trim() || 'Я';
+        if (checkSafetyViolation(newName)) {
+          triggerSecurityLockout();
+          return;
+        }
+        state.myProfile = { name: newName, avatar: pendingAvatarData };
+        await saveState();
+        closeModal('profileModal');
+        renderAll();
+        const chat = getActiveChat();
+        if (chat.isCloud) pushChatToCloud(chat);
+      };
+
+      /* Настройки, оплата и резервная копия */
+      $('settingsBtn').onclick = () => {
+        renderAdStatus();
+        openModal('settingsModal');
+      };
+
+      $('openPayFromAdBtn').onclick = () => openModal('payModal');
+      $('openPayModalBtn').onclick = () => {
+        closeModal('settingsModal');
+        openModal('payModal');
+      };
+
+      $('goRobokassaBtn').onclick = () => {
+        showInfo('Переход в Robokassa', 'Платёжный шлюз Robokassa (99 ₽/мес, СБП и карты с авточеком) будет привязан при размещении на вашем домене. Для проверки введите тестовый код: TOKEN99');
+      };
+
+      $('activatePromoBtn').onclick = async () => {
+        const code = $('promoCodeInput').value.trim().toUpperCase();
+        if (code === 'TOKEN99') {
+          state.adFreeUntil = Date.now() + 30 * 24 * 60 * 60 * 1000;
+          await saveState();
+          closeModal('payModal');
+          renderAdStatus();
+          showInfo('Подписка активирована', 'Реклама отключена на 30 дней.');
+        } else {
+          showInfo('Неверный код', 'Проверьте код активации после оплаты.');
+        }
+      };
+
+      $('exportBackupBtn').onclick = () => {
+        const fileName = `TokenChat_Backup_${new Date().toISOString().slice(0, 10)}.tcbackup`;
+        const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+
+        closeModal('settingsModal');
+        showInfo('Резервная копия сохранена', `Файл «${fileName}» сохранён в папку «Загрузки» (Downloads) вашего устройства. Чтобы перенести чаты, выберите этот файл через кнопку «Восстановить».`);
+      };
+
+      $('importBackupBtn').onclick = () => $('backupFileInput').click();
+      $('backupFileInput').onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const restored = JSON.parse(reader.result);
+            if (restored && Array.isArray(restored.chats)) {
+              state = Object.assign(state, restored);
+              await saveState();
+              closeModal('settingsModal');
+              renderAll();
+              showInfo('Готово', 'Чаты и настройки успешно восстановлены из резервной копии.');
+            }
+          } catch (err) {
+            showInfo('Ошибка файла', 'Не удалось прочитать файл резервной копии.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
+
+      $('openAgreementBtn').onclick = () => {
+        closeModal('settingsModal');
+        $('agreeCheckbox').checked = Boolean(state.agreed);
+        openModal('agreementModal');
+      };
+
+      $('acceptAgreementBtn').onclick = async () => {
+        if (!$('agreeCheckbox').checked) {
+          showInfo('Подтвердите согласие', 'Отметьте галочку принятия Пользовательского соглашения.');
+          return;
+        }
+        state.agreed = true;
+        await saveState();
+        closeModal('agreementModal');
+      };
+
+      $('audioCallBtn').onclick = startAudioCall;
+      $('hangupCallBtn').onclick = endAudioCall;
+      $('muteCallBtn').onclick = () => {
+        if (!localStream) return;
+        micMuted = !micMuted;
+        localStream.getAudioTracks().forEach(t => t.enabled = !micMuted);
+        $('muteCallBtn').textContent = micMuted ? 'Микрофон выкл.' : 'Микрофон';
+      };
+
+      /* Запуск */
+      (async () => {
+        if (localStorage.getItem(LOCKOUT_KEY) === '1') {
+          $('lockoutScreen').classList.add('active');
+          return;
+        }
+        await loadState();
+        renderAll();
+        verifyAssemblyIntegrity();
+        if (!state.agreed) {
+          openModal('agreementModal');
+        }
+        if (getActiveChat().isCloud) {
+          startSmartPolling();
+        }
+      })();
+    })();
+  </script>
 </body>
 </html>
